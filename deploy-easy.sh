@@ -276,7 +276,25 @@ setup_environment() {
         if [ -f ".env.easy.example" ]; then
             cp ".env.easy.example" "$ENV_FILE"
         else
-            touch "$ENV_FILE"
+            # Create minimal .env with required variables
+            cat > "$ENV_FILE" << 'EOF'
+# ZakApp Configuration
+APP_URL=
+CLIENT_URL=
+ALLOWED_ORIGINS=
+ALLOWED_HOSTS=
+FRONTEND_PORT=3000
+FRONTEND_PORT_SSL=3443
+JWT_SECRET=
+JWT_REFRESH_SECRET=
+REFRESH_SECRET=
+ENCRYPTION_KEY=
+APP_SECRET=
+COUCHDB_USER=admin
+COUCHDB_PASSWORD=
+COUCHDB_JWT_SECRET=
+ADMIN_EMAILS=
+EOF
         fi
     fi
     
@@ -322,12 +340,14 @@ configure_access_mode() {
     case $access_mode in
         localhost)
             sed -i "s|^APP_URL=.*|APP_URL=http://localhost:3000|" "$ENV_FILE"
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=http://localhost:3000|" "$ENV_FILE"
             sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=http://localhost:3000|" "$ENV_FILE"
             sed -i "s|^ALLOWED_HOSTS=.*|ALLOWED_HOSTS=localhost|" "$ENV_FILE"
             print_success "Configured for localhost access"
             ;;
         ip)
             sed -i "s|^APP_URL=.*|APP_URL=https://$server_ip:3443|" "$ENV_FILE"
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=https://$server_ip:3443|" "$ENV_FILE"
             sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://$server_ip:3443,http://localhost:3000|" "$ENV_FILE"
             sed -i "s|^ALLOWED_HOSTS=.*|ALLOWED_HOSTS=$server_ip,localhost|" "$ENV_FILE"
             print_success "Configured for IP access: https://$server_ip:3443"
@@ -335,6 +355,7 @@ configure_access_mode() {
         domain)
             read -p "Enter your domain (e.g., zakapp.example.com): " domain
             sed -i "s|^APP_URL=.*|APP_URL=https://$domain|" "$ENV_FILE"
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=https://$domain|" "$ENV_FILE"
             sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=https://$domain|" "$ENV_FILE"
             sed -i "s|^ALLOWED_HOSTS=.*|ALLOWED_HOSTS=$domain|" "$ENV_FILE"
             sed -i "s|^# ZAKAPP_DOMAIN=.*|ZAKAPP_DOMAIN=$domain|" "$ENV_FILE"
@@ -350,12 +371,16 @@ configure_access_mode() {
 configure_ports() {
     local http_port=$(grep "^FRONTEND_PORT=" "$ENV_FILE" | cut -d'=' -f2 || echo "3000")
     local https_port=$(grep "^FRONTEND_PORT_SSL=" "$ENV_FILE" | cut -d'=' -f2 || echo "3443")
+    local server_ip=$(detect_ip)
+    local ports_changed=false
     
     if check_port "$http_port"; then
         print_warning "Port $http_port is already in use"
         local new_port=$(find_available_port "$http_port")
         print_status "Using alternative port: $new_port"
         sed -i "s|^FRONTEND_PORT=.*|FRONTEND_PORT=$new_port|" "$ENV_FILE"
+        http_port=$new_port
+        ports_changed=true
     fi
     
     if check_port "$https_port"; then
@@ -363,6 +388,36 @@ configure_ports() {
         local new_ssl_port=$(find_available_port "$https_port")
         print_status "Using alternative SSL port: $new_ssl_port"
         sed -i "s|^FRONTEND_PORT_SSL=.*|FRONTEND_PORT_SSL=$new_ssl_port|" "$ENV_FILE"
+        https_port=$new_ssl_port
+        ports_changed=true
+    fi
+    
+    # Update CLIENT_URL and ALLOWED_ORIGINS with the final ports
+    if [ "$ports_changed" = true ]; then
+        print_status "Updating CORS settings with final ports..."
+        
+        # Get current access mode from APP_URL
+        local current_app_url=$(grep "^APP_URL=" "$ENV_FILE" | cut -d'=' -f2)
+        
+        if [[ "$current_app_url" == https://*:* ]]; then
+            # IP or domain with HTTPS
+            local base_url="https://$server_ip:$https_port"
+            sed -i "s|^APP_URL=.*|APP_URL=$base_url|" "$ENV_FILE"
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=$base_url|" "$ENV_FILE"
+            sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=$base_url,http://localhost:$http_port|" "$ENV_FILE"
+            sed -i "s|^ALLOWED_HOSTS=.*|ALLOWED_HOSTS=$server_ip,localhost|" "$ENV_FILE"
+            print_success "Updated to https://$server_ip:$https_port"
+        elif [[ "$current_app_url" == https://* ]]; then
+            # Domain with HTTPS (no port)
+            local domain=$(echo "$current_app_url" | sed 's|https://||')
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=https://$domain|" "$ENV_FILE"
+            print_success "Updated for domain: https://$domain"
+        else
+            # Localhost
+            sed -i "s|^CLIENT_URL=.*|CLIENT_URL=http://localhost:$http_port|" "$ENV_FILE"
+            sed -i "s|^ALLOWED_ORIGINS=.*|ALLOWED_ORIGINS=http://localhost:$http_port|" "$ENV_FILE"
+            print_success "Updated to http://localhost:$http_port"
+        fi
     fi
 }
 
