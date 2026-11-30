@@ -12,6 +12,7 @@ This roadmap prioritizes the transformation of ZakApp into a pro-grade, privacy-
 - `v1.1.4` — dependency and security patch (2026-11-11)
 - `v1.1.3` — the key stays in the page (2026-11-04)
 - `v1.1.2` — the image starts (2026-10-30)
+- `v1.1.1`, `v1.1.0` — calculation integrity (2026-10-29)
 - `v1.0.2`, `v1.0.1` — Rabi al-Thani 1448 (2026-10-05)
 - `v1.0.0` — Nur and Qamar (2026-10-01)
 
