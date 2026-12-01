@@ -400,7 +400,7 @@ jobs:
 
       - name: Upload CodeQL SARIF to code scanning
         if: always() && hashFiles('security-reports/codeql-results.json') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: ${{ env.SCAN_RESULTS_PATH }}/codeql-results.json
 
