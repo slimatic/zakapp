@@ -152,7 +152,7 @@
     "protobufjs": "8.6.6",
     "websocket-driver": "0.7.5",
     "rxdb": {
-      "ws": "^8.21.3",
+      "ws": "^8.23.0",
       "ajv": "^8.20.0"
     },
     "postcss-selector-parser": "^6.1.5",
