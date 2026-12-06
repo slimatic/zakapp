@@ -28,7 +28,7 @@ SKIP_DIRS = {"node_modules", ".git", "dist", "coverage", "build-report", "archiv
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 PATHY = re.compile(r"`((?:docs|scripts)/[\w./-]+)`")
 # Live docs under docs/ (excluding archive). Raise only in the PR that adds a doc.
-LIMIT = 38
+LIMIT = 37
 
 
 def live_docs():

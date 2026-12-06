@@ -31,10 +31,10 @@ the truth.*
 
 - [ ] **v1.3.3**: cut from `develop` with the base-image and dependency refreshes
   already merged, plus the corrected roadmap and release log. No feature scope.
-- [ ] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
+- [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
   workflows; correct the README version badge and hero; remove Next.js from
-  `CONTRIBUTING.md`; replace the published `api.zakapp.org` example with a
-  placeholder; delete `docs/agent-scaffolding-retired.md`.
+  `CONTRIBUTING.md`; replace the published production hostname examples with
+  placeholders; delete the retired agent-scaffolding record.
 - [ ] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
   anchors to `docs/RELEASE-CADENCE.md`.
 
