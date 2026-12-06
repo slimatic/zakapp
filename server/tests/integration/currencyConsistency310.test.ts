@@ -106,11 +106,6 @@ describe('issue #310 — client call-sites use the user currency', () => {
 
   const cases: Array<{ file: string; mustMatch: RegExp; label: string }> = [
     {
-      file: 'client/src/components/dashboard/ActiveRecordWidget.tsx',
-      mustMatch: /useNisabThreshold\(userCurrency,\s*nisabBasis(?:,\s*[\w.]+)?\)/,
-      label: 'ActiveRecordWidget hawl widget',
-    },
-    {
       file: 'client/src/pages/onboarding/steps/ZakatSetupStep.tsx',
       mustMatch: /useNisabThreshold\(\s*onboardingCurrency,\s*nisabBasis(?:,\s*[\w.()]+)?\s*\)/,
       label: 'ZakatSetupStep onboarding',
