@@ -169,8 +169,9 @@ collapse the privacy model.
 ## Security and cryptography
 
 The current client vault is PBKDF2-HMAC-SHA256 (600,000 iterations) to AES-256-GCM,
-stored as an unversioned `ZK1:<iv>:<ciphertext>` string. The server has a legacy
-AES-256-CBC decrypt path. TLS terminates at Caddy; the public edge is Cloudflare.
+stored as an unversioned `ZK1:<iv>:<ciphertext>` string. Some legacy server-side
+ciphertext predates the current authenticated format. TLS terminates at Caddy; the
+public edge is Cloudflare.
 
 **Do now, in order:**
 
@@ -178,7 +179,8 @@ AES-256-CBC decrypt path. TLS terminates at Caddy; the public edge is Cloudflare
   optional AAD binding to collection, record id and field. Keep `ZK1` readable.
 - Store KDF parameters per vault instead of hardcoding them in three call sites.
 - Bind ciphertext to its row with AAD; re-encrypt legacy values on next write.
-- Inventory and remove the server's unauthenticated CBC decrypt path.
+- Inventory legacy server-side ciphertext and retire the old decrypt path after
+  migration, never before.
 - Run the existing `VaultRekey` path as a measured drill before calling it a
   migration tool.
 - Verify the origin's TLS hybrid group (`X25519MLKEM768`) and pin the Caddy image;
@@ -188,12 +190,12 @@ AES-256-CBC decrypt path. TLS terminates at Caddy; the public edge is Cloudflare
 
 **Post-quantum stance:** AES-256-GCM already retains roughly 128-bit security
 against Grover; do not PQ-wrap stored rows and do not ship a wasm PQC dependency.
-The harvest-now-decrypt-later exposure is the login credential that reconstructs
-the vault key, the plaintext backup export, and legacy plaintext rows — not the
-`ZK1` blobs. Transport PQ is already available at the edge (RFC 10024,
-`X25519MLKEM768`); browser WebCrypto does not yet expose ML-KEM. Revisit a
-ML-KEM-768 wrap of a future data-encryption key when WebCrypto ships it, and treat
-NIST IR 8547's 2030/2035 deprecation dates as the planning horizon.
+The harvest-now-decrypt-later exposure is the login and key-derivation path, the
+plaintext backup export, and legacy plaintext rows — not the `ZK1` blobs. Transport
+PQ is already available at the edge (RFC 10024, `X25519MLKEM768`); browser WebCrypto
+does not yet expose ML-KEM. Revisit a ML-KEM-768 wrap of a future data-encryption key
+when WebCrypto ships it, and treat NIST IR 8547's 2030/2035 deprecation dates as the
+planning horizon.
 
 ## Backlog
 
@@ -201,17 +203,17 @@ Unscheduled work, with the decision or evidence it is waiting on.
 
 - **Strict Decimal typing** — 83 money-typed fields in `shared/src` still use
   `number`; introduce one branded type and a lint gate before widening.
-- **Login key derivation** — the server receives the password and can reconstruct
-  the vault key; prototype an auth secret distinct from the vault key, dual-accept
+- **Login key derivation** — separate the authentication secret from the vault key
+  so the server never receives the key-derivation input; prototype and dual-accept
   during migration.
-- **Refresh-token storage** — move the refresh token from `localStorage` to an
-  httpOnly cookie and add a durable token version for revocation.
+- **Session tokens** — move refresh tokens to httpOnly cookies and add a durable
+  token version for revocation.
 - **Rate limiting and IP trust** — verify the client IP behind Cloudflare/Caddy;
   key login by IP and account; add lockout and prune the limiter map.
-- **CouchDB defaults** — remove the `password` fallback, require a strong secret,
-  and put `/db` behind an authenticated path.
-- **CORS** — replace the substring `localhost` test and unescaped wildcard regex
-  with parsed hostname equality.
+- **CouchDB access** — require a strong secret and authenticated access to `/db`;
+  no default credentials.
+- **Origin matching** — use parsed hostname equality rather than substring or
+  wildcard matching.
 - **Request limits** — default JSON to 1 MB; raise only on sync and import routes.
 - **Mixed-currency totals** — never show `0` for a non-empty portfolio; show
   per-currency subtotals and excluded rows, and block finalisation until rates are
