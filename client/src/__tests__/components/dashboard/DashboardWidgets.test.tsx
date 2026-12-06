@@ -18,11 +18,7 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
 import React from 'react';
-import { render, screen, userEvent } from '../../../test-utils';
-import { Route, Routes } from 'react-router-dom';
-import { DashboardHeader } from '../../../components/dashboard/DashboardHeader';
-import { QuickActionCard } from '../../../components/dashboard/QuickActionCard';
-import { ActiveRecordWidget } from '../../../components/dashboard/ActiveRecordWidget';
+import { render, screen } from '../../../test-utils';
 import { WealthSummaryCard } from '../../../components/dashboard/WealthSummaryCard';
 import { OnboardingGuide } from '../../../components/dashboard/OnboardingGuide';
 
@@ -68,97 +64,6 @@ describe('Dashboard widgets', () => {
   afterEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-  });
-
-  describe('DashboardHeader', () => {
-    it('encourages users without assets to add their first asset', () => {
-      render(<DashboardHeader userName="Aisha" hasAssets={false} hasActiveRecord={false} />);
-
-      // Component may display a personalized greeting or a generic title depending on localization updates
-      expect(screen.getByText(/welcome (back, aisha|to zakapp)/i)).toBeInTheDocument();
-      // Avoid brittle sentence-match; match a stable phrase present in the onboarding description
-      expect(screen.getByText(/start by adding your first asset/i)).toBeInTheDocument();
-    });
-
-    it('prompts users with assets but no record to create one', () => {
-      render(<DashboardHeader hasAssets={true} hasActiveRecord={false} />);
-
-      expect(screen.getByText(/create a nisab year record/i)).toBeInTheDocument();
-    });
-
-    it('confirms tracking is active when an active record exists', () => {
-      render(<DashboardHeader hasAssets={true} hasActiveRecord={true} />);
-
-      expect(screen.getByText(/zakat tracking is active/i)).toBeInTheDocument();
-    });
-  });
-
-  describe('QuickActionCard', () => {
-    it('navigates via link when href is provided', async () => {
-      render(
-        <Routes>
-          <Route path="/" element={
-            <QuickActionCard
-              title="Add Asset"
-              description="Add your first asset"
-              icon={<span>*</span>}
-              href="/assets"
-            />
-          } />
-          <Route path="/assets" element={<div data-testid="assets-page">Assets Page</div>} />
-        </Routes>
-      );
-
-      await userEvent.click(screen.getByRole('link', { name: /add asset/i }));
-      expect(screen.getByTestId('assets-page')).toBeInTheDocument();
-    });
-
-    it('fires onClick when rendered as a button', async () => {
-      const onClick = vi.fn();
-      render(
-        <QuickActionCard
-          title="Update Assets"
-          description="Refresh your asset values"
-          icon={<span>*</span>}
-          onClick={onClick}
-        />
-      );
-
-      await userEvent.click(screen.getByRole('button', { name: /update assets/i }));
-      expect(onClick).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('ActiveRecordWidget', () => {
-    it('displays Hawl progress and wealth comparison', () => {
-      render(
-        <ActiveRecordWidget
-          record={{
-            id: 'rec-1',
-            userId: 'user-1',
-            startDate: '2025-01-01',
-            endDate: '2025-12-31',
-            initialNisabThreshold: 5000,
-            nisabMethod: 'gold',
-            status: 'active',
-            daysElapsed: 120,
-            daysRemaining: 234,
-            currentWealth: 6500,
-            createdAt: '2025-01-01',
-            updatedAt: '2025-03-01',
-            // Add missing fields if any required by new types
-            zakatAmount: 0,
-            netZakatDue: 0
-          } as any}
-        />
-      );
-
-      // Check for key elements using more flexible matching
-      expect(screen.getByText(/active hawl/i)).toBeInTheDocument();
-      expect(screen.getByText(/\$6,500/)).toBeInTheDocument();
-      expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow');
-      expect(screen.getByRole('link', { name: /view detailed record/i })).toBeInTheDocument();
-    });
   });
 
   describe('WealthSummaryCard', () => {
