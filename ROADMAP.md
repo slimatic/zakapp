@@ -30,7 +30,8 @@ or an untested upgrade path. Data safety outranks the date.
 the truth.*
 
 - [ ] **v1.3.3**: cut from `develop` with the base-image and dependency refreshes
-  already merged, plus the corrected roadmap and release log. No feature scope.
+  already merged, plus the corrected roadmap and documentation pass. No feature
+  scope.
 - [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
   workflows; correct the README version badge and hero; remove Next.js from
   `CONTRIBUTING.md`; replace the published production hostname examples with
@@ -56,11 +57,11 @@ the truth.*
   overlays with `ui/Modal`; raise the input border to 3:1 contrast. Add a
   real-browser axe check for `/nisab-records` and `/analytics`.
 - [ ] **Repository reduction**: remove the dead dashboard, analytics, reminder and
-  export component stacks; delete one-off probe scripts and the 18 superseded
-  documents identified in the docs audit; merge the duplicate import/export
-  screens and the two Hijri conversion services. Each deletion its own PR with
-  its tests, and no deletion of `shared_local.ts`, the encrypted-column helpers,
-  the dynamic PDF import, or `/api/zakat/*`.
+  export component stacks; delete one-off probe scripts and the remaining 17
+  superseded documents identified in the docs audit; merge the duplicate
+  import/export screens and the two Hijri conversion services. Each deletion its
+  own PR with its tests, and no deletion of `shared_local.ts`, the encrypted-column
+  helpers, the dynamic PDF import, or `/api/zakat/*`.
 - [ ] **Documentation structure**: five docs groups (`start`, `using`, `reference`,
   `project`, `archive`), governance files stay at the root, one index. Lower the
   doc-count gate in the same commit as the merge.
