@@ -137,6 +137,25 @@ describe('NisabYearRecordsPage Integration', () => {
         expect(screen.getByText(/No.*records yet/)).toBeInTheDocument();
     });
 
+    it('surfaces a repository error instead of the empty state', () => {
+        vi.mocked(useNisabRecordRepository).mockReturnValue({
+            records: [],
+            isLoading: false,
+            error: new Error('Local store unavailable'),
+            addRecord: vi.fn(),
+            updateRecord: vi.fn(),
+            removeRecord: vi.fn(),
+            getRecord: vi.fn(),
+            bulkAddRecords: vi.fn(),
+        } as any);
+
+        renderWithClient(<NisabYearRecordsPage />);
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Could not load your Nisab records');
+        expect(screen.getByRole('alert')).toHaveTextContent('Local store unavailable');
+        expect(screen.queryByText(/No.*records yet/)).not.toBeInTheDocument();
+    });
+
     it('opens payment modal without crashing', async () => {
         // Mock data with one record
         const mockData = {
