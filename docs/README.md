@@ -81,7 +81,6 @@ For developers rather than operators: [CONTRIBUTING.md](../CONTRIBUTING.md),
 - [../CHANGELOG.md](../CHANGELOG.md) — what changed in each release.
 - [release-notes/v1.0.md](release-notes/v1.0.md), [release-notes/v1.0-audit.md](release-notes/v1.0-audit.md) — frozen release records.
 - [audit/migration-safety-v0.11.0.md](audit/migration-safety-v0.11.0.md) — the `P3005` evidence `UPGRADING.md` cites.
-- [agent-scaffolding-retired.md](agent-scaffolding-retired.md) — what the retired planning trees held.
 - [archive/README.md](archive/README.md) — superseded documents, kept for provenance only.
 
 ## Contributing to documentation
