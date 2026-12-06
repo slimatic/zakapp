@@ -31,6 +31,7 @@ const TAB_LABELS: Record<RecordStatusFilter, string> = {
 export interface RecordListPanelProps {
   records: NisabRecordLike[];
   isLoading: boolean;
+  error?: Error | null;
   activeStatusFilter: RecordStatusFilter;
   onStatusFilterChange: (status: RecordStatusFilter) => void;
   selectedRecordId: string | null;
@@ -67,6 +68,7 @@ interface RecordCardHandlers {
 export const RecordListPanel: React.FC<RecordListPanelProps> = ({
   records,
   isLoading,
+  error,
   activeStatusFilter,
   onStatusFilterChange,
   selectedRecordId,
@@ -118,6 +120,11 @@ export const RecordListPanel: React.FC<RecordListPanelProps> = ({
       {isLoading ? (
         <div className="flex justify-center py-12">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-secondary"></div>
+        </div>
+      ) : error ? (
+        <div role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-6 text-center">
+          <p className="font-medium text-danger">Could not load your Nisab records</p>
+          <p className="mt-1 text-sm text-danger">{error.message}</p>
         </div>
       ) : records.length === 0 ? (
         <div className="rounded-lg border border-border bg-card p-12 text-center">
