@@ -35,7 +35,8 @@ the truth.*
 - [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
   workflows; correct the README version badge and hero; remove Next.js from
   `CONTRIBUTING.md`; replace the published production hostname examples with
-  placeholders; delete the retired agent-scaffolding record.
+  placeholders; delete the retired agent-scaffolding record and prune the
+  superseded report layer.
 - [ ] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
   anchors to `docs/RELEASE-CADENCE.md`.
 
@@ -57,8 +58,7 @@ the truth.*
   overlays with `ui/Modal`; raise the input border to 3:1 contrast. Add a
   real-browser axe check for `/nisab-records` and `/analytics`.
 - [ ] **Repository reduction**: remove the dead dashboard, analytics, reminder and
-  export component stacks; delete one-off probe scripts and the remaining 17
-  superseded documents identified in the docs audit; merge the duplicate
+  export component stacks; delete one-off probe scripts; merge the duplicate
   import/export screens and the two Hijri conversion services. Each deletion its
   own PR with its tests, and no deletion of `shared_local.ts`, the encrypted-column
   helpers, the dynamic PDF import, or `/api/zakat/*`.
