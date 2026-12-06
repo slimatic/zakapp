@@ -31,6 +31,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, label, error, id, dataTestId, isEncrypted, ...props }, ref) => {
     const generatedId = React.useId();
     const inputId = id || generatedId;
+    const errorId = error ? `${inputId}-error` : undefined;
+    const describedBy = [props['aria-describedby'], errorId].filter(Boolean).join(' ') || undefined;
 
     return (
       <div className="w-full space-y-2">
@@ -46,6 +48,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {isEncrypted && <EncryptedBadge />}
         </div>
         <input
+          {...props}
           id={inputId}
           type={type}
           className={cn(
@@ -55,15 +58,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
           ref={ref}
           data-testid={dataTestId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           onWheel={(e) => {
             if (type === 'number') {
               e.currentTarget.blur();
             }
           }}
-          {...props}
         />
         {error && (
-          <p className="text-xs font-medium text-danger animate-slide-up">{error}</p>
+          <p id={errorId} className="text-xs font-medium text-danger animate-slide-up">{error}</p>
         )}
       </div>
     )

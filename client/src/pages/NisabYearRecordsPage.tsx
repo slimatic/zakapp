@@ -27,6 +27,7 @@ import { useFxRates } from '../services/apiHooks';
 import { useDisplayCurrency } from '../hooks/useDisplayCurrency';
 import { normalizeAssetsToCurrency, normalizeLiabilitiesToCurrency, FxRates } from '../utils/currencyNormalization';
 import { CreateRecordModal, RecordPaymentModal, RecordListPanel, RecordDetailPanel } from '../components/nisab';
+import { Button } from '../components/ui/Button';
 
 export const NisabYearRecordsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export const NisabYearRecordsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Repositories
-  const { records: allRecords, isLoading, addRecord, removeRecord, updateRecord } = useNisabRecordRepository();
+  const { records: allRecords, isLoading, error, addRecord, removeRecord, updateRecord } = useNisabRecordRepository();
   const { payments: allPayments } = usePaymentRepository();
   const { assets: allAssets } = useAssetRepository();
   const { liabilities: allLiabilities } = useLiabilityRepository();
@@ -170,12 +171,12 @@ export const NisabYearRecordsPage: React.FC = () => {
               </p>
             </div>
             <div className="flex gap-2 sm:gap-3">
-              <button
+              <Button
+                className="flex-1 sm:flex-none"
                 onClick={() => setShowCreateModal(true)}
-                className="flex-1 sm:flex-none px-3 sm:px-4 py-2 text-sm sm:text-base bg-primary text-primary-foreground rounded-md hover:bg-warn-strong transition-colors shadow-elev-2"
               >
                 + New Record
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -186,6 +187,7 @@ export const NisabYearRecordsPage: React.FC = () => {
             <RecordListPanel
               records={records as never}
               isLoading={isLoading}
+              error={error}
               activeStatusFilter={activeStatusFilter}
               onStatusFilterChange={(status) => {
                 setActiveStatusFilter(status);

@@ -62,13 +62,15 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild: _asChild = false, isLoading, children, ...props }, ref) => {
+  ({ className, variant, size, asChild: _asChild = false, isLoading, children, disabled, type, ...props }, ref) => {
     return (
       <button
+        {...props}
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        disabled={isLoading || props.disabled}
-        {...props}
+        type={type ?? "button"}
+        disabled={isLoading || disabled}
+        aria-busy={isLoading || undefined}
       >
         {isLoading ? (
           <>
