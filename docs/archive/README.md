@@ -16,11 +16,10 @@ the one outside it is correct.
 |---|---|
 | `OFFLINE_CACHING_STRATEGY.md`, `PWA_IMPLEMENTATION.md` | `docs/pwa-guide.md` |
 | `QUICK_ENV_SETUP.md` | `docs/ENVIRONMENT_VARIABLES.md` |
-| `SQL_INJECTION_PREVENTION.md`, `SECURITY_SCAN.md`, `security.md` | `SECURITY.md` |
+| `SQL_INJECTION_PREVENTION.md`, `SECURITY_SCAN.md` | `SECURITY.md` |
 | `ZK_EXECUTIVE_BRIEFING.md` | `docs/ARCHITECTURE.md` |
 | `ZK_API_SPECIFICATION.md` | `docs/api/api-specification.md` |
 | `project-structure.md`, `architecture/architecture.md` | `AGENTS.md` (repository map), `docs/ARCHITECTURE.md` |
-| `reports/DEVELOPER_ONBOARDING.md`, `reports/DEVELOPMENT.md`, `reports/DEVELOPMENT_SETUP.md` | `CONTRIBUTING.md`, `AGENTS.md`, `docs/testing.md` |
 | `FAQ.md` | `docs/troubleshooting-faq.md` |
 | `usability-test-scenarios.md` | `superseded/testing/` (manual), `docs/testing.md` (automated) |
 | `tracking-user-guide.md` | `docs/user-guide/` |
@@ -32,12 +31,13 @@ the one outside it is correct.
 | `roadmap.md`, `development-plan.md`, `tasks.md` | `ROADMAP.md` |
 | `accessibility.md` | `docs/ARCHITECTURE.md` § Accessibility |
 | `guides/CLOUDFLARE_TUNNEL_QUICK.md` | `docs/guides/CLOUDFLARE_TUNNEL_SETUP.md` (quick path) |
-| `reports/*.md`, `completion-reports/*` | `CHANGELOG.md`, `ROADMAP.md` |
 
-## `plans/`, `reports/`, `performance/` — completed work
+## `plans/`, `performance/` — completed work
 
-Phase and milestone plans whose work has shipped, milestone completion reports, and
-performance-test summaries from a finished phase.
+Phase and milestone plans whose work has shipped, and performance-test summaries from
+a finished phase. The `reports/` and `completion-reports/` layers were pruned: their
+content is completed-work narration, preserved in git history and summarised in
+`CHANGELOG.md`.
 
 ## Reading an archived document
 
