@@ -345,7 +345,7 @@ For documentation, capture screenshots of:
 
 ## 🔗 Useful Links
 
-- **Full Testing Guide**: `docs/manual-testing/FEATURE_004_MANUAL_TESTING_GUIDE.md`
+- **Full Testing Guide**: `docs/archive/superseded/testing/MANUAL_TESTING_GUIDE.md`
 - **API Specification**: `api-specification.md`
 - **Feature Spec**: `specs/004-zakat-calculation-complete/spec.md`
 - **Implementation Report**: `FEATURE_004_IMPLEMENTATION_COMPLETE.md`

@@ -180,5 +180,5 @@ If tests reveal performance issues:
 ## Documentation
 
 - API Specification: `../api-specification.md`
-- Implementation reports: see `docs/archive/superseded/reports/`
+- Implementation reports: see `CHANGELOG.md` and git history; the `reports/` layer was pruned.
 - Performance Plan: `../PERFORMANCE_DEPLOYMENT_EXECUTION.md`
