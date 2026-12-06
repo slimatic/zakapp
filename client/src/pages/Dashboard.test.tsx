@@ -36,14 +36,6 @@ vi.mock('../hooks/usePaymentRepository', () => ({
     usePaymentRepository: vi.fn(),
 }));
 
-vi.mock('../hooks/useUserOnboarding', () => ({
-    useUserOnboarding: () => ({
-        currentStep: 1,
-        markComplete: vi.fn(),
-        completedSteps: [],
-    }),
-}));
-
 vi.mock('../contexts/PrivacyContext', () => ({
     useMaskedCurrency: () => (val: number) => `$${val}`,
 }));
