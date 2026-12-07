@@ -12,6 +12,7 @@ or an untested upgrade path. Data safety outranks the date.
 
 ## Released
 
+- `v1.3.3` — link fix, dead-code removal and documentation pass (2026-12-07)
 - `v1.3.2` — rate limiting and static-analysis findings (2026-11-28)
 - `v1.3.1` — donation page stylesheet (2026-11-24)
 - `v1.3.0` — Jumada al-Akhirah 1448 (2026-11-19)
@@ -29,7 +30,7 @@ or an untested upgrade path. Data safety outranks the date.
 *Goal: a thin, honest release of work already merged, and documentation that tells
 the truth.*
 
-- [ ] **v1.3.3**: cut from `develop` with the base-image and dependency refreshes
+- [x] **v1.3.3**: cut from `develop` with the base-image and dependency refreshes
   already merged, plus the corrected roadmap and documentation pass. No feature
   scope.
 - [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
