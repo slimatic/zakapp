@@ -26,8 +26,13 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(({
   label,
   error,
   className = '',
+  id,
   ...props
 }, ref) => {
+  const generatedId = React.useId();
+  const textAreaId = id || generatedId;
+  const errorId = error ? `${textAreaId}-error` : undefined;
+  const describedBy = [props['aria-describedby'], errorId].filter(Boolean).join(' ') || undefined;
   const baseClasses = 'w-full px-3 py-2 border border-border-strong rounded-md shadow-sm bg-card focus:outline-none focus:ring-2 focus:ring-ring';
   const errorClasses = error ? 'border-danger focus:ring-danger' : '';
   const classes = `${baseClasses} ${errorClasses} ${className}`;
@@ -35,14 +40,21 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(({
   return (
     <div className="space-y-1">
       {label && (
-        <label className="block text-sm font-medium text-foreground">
+        <label htmlFor={textAreaId} className="block text-sm font-medium text-foreground">
           {label}
           {props.required && <span className="text-danger ms-1">*</span>}
         </label>
       )}
-      <textarea ref={ref} className={classes} {...props} />
+      <textarea
+        {...props}
+        ref={ref}
+        id={textAreaId}
+        className={classes}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      />
       {error && (
-        <p className="text-sm text-danger">{error}</p>
+        <p id={errorId} className="text-sm text-danger">{error}</p>
       )}
     </div>
   );

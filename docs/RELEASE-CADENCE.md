@@ -10,10 +10,12 @@ reckoning keeps time the same way its users do.
 contract.**
 
 ```
-1 Jumada al-Ula    1448  ->  2026-10-12   (Mon)   next release
+1 Jumada al-Ula    1448  ->  2026-10-12   (Mon)
 1 Jumada al-Thani  1448  ->  2026-11-11   (Wed)
-1 Rajab            1448  ->  2026-12-10   (Thu)
+1 Rajab            1448  ->  2026-12-10   (Thu)   next release
 1 Sha'ban          1448  ->  2027-01-09   (Sat)
+1 Ramadan          1448  ->  2027-02-08   (Mon)
+1 Shawwal          1448  ->  2027-03-09   (Tue)
 1 Muharram         1449  ->  2027-06-06   (Sun)   Muharram release
 ```
 
@@ -131,6 +133,20 @@ and why.
 | v0.17.4 | 2026-09-27 | 16 Rabi al-Thani 1448, full moon 99.7% | **No** — hotfix, hours later |
 | v0.17.5 | 2026-09-27 | 16 Rabi al-Thani 1448, full moon 99.7% | **No** — diagnostics patch |
 | v0.17.6 | 2026-09-27 | 16 Rabi al-Thani 1448, full moon 99.7% | **No** — admin envelope fix |
+| v1.0.0 | 2026-10-01 | 20 Rabi al-Thani 1448, waning gibbous 78% | **No** — launch, before the first anchor |
+| v1.0.1 | 2026-10-04 | 22 Rabi al-Thani 1448, waning crescent | **No** — patch |
+| v1.0.2 | 2026-10-05 | 23 Rabi al-Thani 1448 | **No** — patch |
+| v1.1.0 | 2026-10-29 | 18 Jumada al-Awwal 1448 | **No** — off-anchor |
+| v1.1.1 | 2026-10-29 | 18 Jumada al-Awwal 1448 | **No** — patch |
+| v1.1.2 | 2026-10-30 | 19 Jumada al-Awwal 1448 | **No** — patch |
+| v1.1.3 | 2026-11-04 | 24 Jumada al-Awwal 1448 | **No** — patch |
+| v1.1.4 | 2026-11-11 | 1 Jumada al-Akhirah 1448 | **No** — patch, hours before the monthly |
+| v1.2.0 | 2026-11-11 | 1 Jumada al-Akhirah 1448, waxing crescent | **Yes** — new crescent |
+| v1.2.1 | 2026-11-12 | 2 Jumada al-Akhirah 1448 | **No** — patch |
+| v1.3.0 | 2026-11-19 | 9 Jumada al-Akhirah 1448, waxing gibbous | **Yes** — waxing gibbous |
+| v1.3.1 | 2026-11-24 | 14 Jumada al-Akhirah 1448 | **No** — patch |
+| v1.3.2 | 2026-11-28 | 17 Jumada al-Akhirah 1448 | **No** — patch |
+| v1.3.3 | 2026-12-07 | 27 Jumada al-Akhirah 1448 | **No** — patch, shipped ahead of the Rajab anchor |
 
 **v0.17.0 was released off-anchor, deliberately.** The work was finished and verified: the
 full suite green, and the upgrade path proven against a copy of a live production database
@@ -171,7 +187,8 @@ first would have made the damage worse, not better.
 
 1. **Release branch from `develop`** — `git checkout -b release/X.Y.Z origin/develop`.
 2. **Version parity** across all five `package.json` files and their locks (root,
-   `client`, `server`, `shared`, `cli`), and the CHANGELOG heading dated with the Hijri line.
+   `client`, `server`, `shared`, `cli`), the CHANGELOG heading dated with the Hijri line,
+   and the `ROADMAP.md` Released list carrying the new version.
 3. **PR to `main`.** Required checks must be green; `mergeStateStatus` must read `CLEAN`.
 4. **Tag the merge commit** and push it: `git tag -a vX.Y.Z -m "..." && git push origin vX.Y.Z`.
 5. **Create the GitHub Release object** — the tag alone is not a release:

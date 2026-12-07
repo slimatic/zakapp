@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.3.3] - 2026-12-07
+
+*27 Jumada al-Akhirah 1448.*
+
+### Fixed
+
+- Settings → Help & Support now links to the current repository; the old link returned 404.
+- Form controls associate their error messages, and `Button` defaults to `type="button"`.
+
+### Changed
+
+- The donation page is served from the marketing site; the app no longer ships a duplicate copy.
+- Dead dashboard, analytics, reminder and export code removed (22 files).
+
+### Security
+
+- Client dependencies: minimatch 11.0.10, cross-spawn 7.1.2, ws 8.23.1, terser 5.51.4.
+- Container bases pinned and moved off Node 20, which is end-of-life.
+
+### Documentation
+
+- Roadmap rewritten around the Rajab, Sha'ban and Ramadan cycles; superseded reports pruned; release log backfilled.
+
 ## [1.3.2] - 2026-11-27
 
 *17 Jumada al-Akhirah 1448.*
