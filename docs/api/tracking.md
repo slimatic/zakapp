@@ -980,7 +980,7 @@ curl -X POST http://localhost:3000/api/v1/tracking/comparison \
 ## Support
 
 For API issues or questions:
-- **GitHub Issues:** [zakapp/issues](https://github.com/zakapp/zakapp/issues)
+- **GitHub Issues:** [slimatic/zakapp/issues](https://github.com/slimatic/zakapp/issues)
 - **Email:** support@zakapp.org
 - **Documentation:** [docs.zakapp.org](https://docs.zakapp.org)
 

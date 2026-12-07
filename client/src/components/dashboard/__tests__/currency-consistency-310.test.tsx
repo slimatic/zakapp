@@ -32,7 +32,6 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { ActiveRecordWidget } from '../ActiveRecordWidget';
 import { DashboardActionCards } from '../DashboardActionCards';
 
 // Drive the canonical currency hook with an IDR user, exactly the reporter's
@@ -73,54 +72,6 @@ vi.mock('react-router-dom', async (importOriginal) => ({
 }));
 
 afterEach(cleanup);
-
-function renderWidget(record: Record<string, unknown>) {
-  return render(
-    <MemoryRouter>
-      <ActiveRecordWidget record={record as never} />
-    </MemoryRouter>,
-  );
-}
-
-const idrRecord = {
-  id: 'r1',
-  startDate: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
-  nisabBasis: 'GOLD' as const,
-  zakatAmount: 42000000,
-  currentWealth: 42000000,
-};
-
-describe('ActiveRecordWidget — #310 currency consistency', () => {
-  it('renders no "$" anywhere for an IDR user', () => {
-    const { container } = renderWidget(idrRecord);
-
-    // The exact regression: the Active Hawl card hardcoded `$`.
-    expect(container.textContent).not.toContain('$');
-  });
-
-  it('formats every amount in the user currency (IDR), not USD', () => {
-    const { container } = renderWidget(idrRecord);
-
-    // useDisplayCurrency formats via Intl with the 'en-US' locale, which
-    // renders IDR as the ISO code ("IDR 42,000,000") rather than the "Rp"
-    // symbol. Asserting on the code keeps this test honest about what the
-    // canonical formatter actually produces.
-    expect(container.textContent).toContain('IDR');
-    expect(container.textContent).toMatch(/IDR\s?42,000,000/);
-  });
-
-  it('renders Current Wealth, Nisab Threshold and Difference in one currency', () => {
-    const { container } = renderWidget(idrRecord);
-    const text = container.textContent || '';
-
-    // All three labels are on the card and each value uses Rp; a mixed-currency
-    // render would leave a '$' behind, which the first test also guards.
-    expect(text).toContain('Current Wealth');
-    expect(text).toContain('Nisab Threshold');
-    expect(text).toContain('Difference');
-    expect(text).not.toContain('$');
-  });
-});
 
 describe('DashboardActionCards — #310 currency consistency', () => {
   const assets = [

@@ -10,7 +10,7 @@ This directory contains comprehensive manual testing guides for ZakApp features.
 
 #### Main Documents
 
-1. **[FEATURE_004_MANUAL_TESTING_GUIDE.md](./FEATURE_004_MANUAL_TESTING_GUIDE.md)** - Complete testing guide
+1. **[MANUAL_TESTING_GUIDE.md](./MANUAL_TESTING_GUIDE.md)** - Complete testing guide
    - 14 comprehensive test scenarios
    - Step-by-step instructions
    - Expected results and validation criteria
@@ -73,7 +73,7 @@ Frontend (http://localhost:3000): ✅ Running
 
 ### 4. Begin Testing
 
-1. Open **[FEATURE_004_MANUAL_TESTING_GUIDE.md](./FEATURE_004_MANUAL_TESTING_GUIDE.md)** for detailed scenarios
+1. Open **[MANUAL_TESTING_GUIDE.md](./MANUAL_TESTING_GUIDE.md)** for detailed scenarios
 2. Keep **[QUICK_REFERENCE_CARD.md](./QUICK_REFERENCE_CARD.md)** handy for quick lookups
 3. Start with T133 Test Scenario 1
 4. Document any issues found in the issue tracking section
@@ -295,7 +295,7 @@ Once testing is complete and all criteria are met:
 
 ---
 
-**Questions?** Review the full [FEATURE_004_MANUAL_TESTING_GUIDE.md](./FEATURE_004_MANUAL_TESTING_GUIDE.md) for detailed instructions.
+**Questions?** Review the full [MANUAL_TESTING_GUIDE.md](./MANUAL_TESTING_GUIDE.md) for detailed instructions.
 
 **Ready to start?** Run `./scripts/prepare-manual-testing.sh` and begin with T133 Scenario 1!
 

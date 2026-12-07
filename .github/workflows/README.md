@@ -1,41 +1,17 @@
-# GitHub Actions Workflows - Temporarily Disabled
+# CI workflows
 
-**Status**: All workflows disabled as of November 17, 2025
+Four workflows run from this directory. All are active.
 
-## Disabled Workflows
+| Workflow | File | Triggers | What it gates |
+|---|---|---|---|
+| **Test** | `test.yml` | push to `main`, `develop`, `copilot/**`, `release/**`; pull requests to `main`, `develop`, `release/**` | Install, build, server/client/cli tests, source checks, migration-safety and doc-index gates. Node 24. |
+| **Security Vulnerability Scanning** | `security-scan.yml` | push to `main`, `develop`, `feature/*`, `security/*`; pull requests to `main`, `develop`; nightly at 02:00 UTC | Dependency audit, container scan, secret scan, CodeQL/Semgrep. A scheduled run reads the default branch's copy of the file. |
+| **Build and Push Docker Images** | `docker-hub.yml` | push to `main`; tags matching `v*` | Builds the frontend and backend images and pushes them to Docker Hub. |
+| **Dependency versions published** | `deps-published.yml` | pull requests that change a lockfile or `scripts/check-published-deps.mjs` | Asks the registry whether every version the PR adds actually exists. |
 
-The following CI/CD workflows have been temporarily disabled by renaming them with `.disabled` extension:
+There is no `build.yml`, `lighthouse-ci.yml` or `staging-deployment.yml`; those
+names are historical. The Test workflow already builds the client and server, and
+performance checks are manual until a working Lighthouse job is restored.
 
-1. `build.yml.disabled` - Build checks for Node 18.x and 20.x
-2. `test.yml.disabled` - Test suite execution (18.x)
-3. `lighthouse-ci.yml.disabled` - Lighthouse CI performance audits
-4. `security-scan.yml.disabled` - Dependency vulnerability scanning and static code analysis
-5. `staging-deployment.yml.disabled` - Quality gates for staging deployment
-
-## Reason for Disabling
-
-These workflows were disabled temporarily during Feature 009 UI/UX Redesign development to allow for rapid iteration and testing without CI/CD blocking pull requests.
-
-## Re-enabling Workflows
-
-To re-enable these workflows:
-
-```bash
-cd .github/workflows
-for file in *.disabled; do mv "$file" "${file%.disabled}"; done
-```
-
-Or manually rename each file by removing the `.disabled` extension.
-
-## Future Work
-
-Before production deployment, these workflows should be:
-- Re-enabled
-- Updated to match current codebase
-- Fixed to pass all checks
-- Documented with clear failure resolution steps
-
----
-
-**Modified in PR**: #209 - Feature 009: UI/UX Redesign
-**Date**: November 17, 2025
+Branch protection requires the `test (24.x)` check. A renamed matrix version
+renames the required check, so change both together.

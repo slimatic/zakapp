@@ -15,7 +15,7 @@ If a PR violates these rules, it will be rejected immediately.
 
 ## 🛠 Tech Stack
 
-- **Frontend**: React, TypeScript, Next.js (App Router), Vite
+- **Frontend**: React 19, TypeScript, Vite
 - **Database**: [RxDB](https://rxdb.info/) (Client-side NoSQL with SQLite WASM)
 - **State**: Zustand + TanStack Query
 - **Styling**: Tailwind CSS + "Ikhlas" Design System
@@ -36,13 +36,15 @@ If a PR violates these rules, it will be rejected immediately.
     npm start
     ```
 
+For the exact install order CI uses, the per-package test commands and the test
+database setup, see `AGENTS.md` and `docs/testing.md`.
+
 ## 📝 Development Guidelines
 
 ### 1. Code Style
-We strictly enforce the **Google TypeScript Style Guide**.
-- **Indent**: 2 spaces.
-- **Types**: Strict mode enabled. No `any`.
-- **Naming**: `camelCase` for variables/functions, `PascalCase` for components/classes.
+Formatting is enforced by Prettier and the ESLint config in each package. Follow
+the surrounding code: 2 spaces, strict TypeScript, and avoid `any` where a real
+type exists.
 
 ### 2. Implementation Flow (The "Architect" Workflow)
 When building a new feature (e.g., "Silver Calculator"):
@@ -55,7 +57,7 @@ When building a new feature (e.g., "Silver Calculator"):
 Zakat is a religious duty with specific rules.
 - **References**: All calculation logic must cite a simplified Fiqh source (e.g., Simple Zakat Guide).
 - **Madhab Support**: Where opinions differ (e.g., Jewelry Zakat), implementing toggles for Hanafi/Shafi'i views is preferred.
-- **Precaution**: When in doubt, strictly apply the safer/precautionary view.
+- **Precaution**: Do not settle a disputed question in code. Present the options, cite the source, and leave the choice to the user or their scholar.
 
 ### 4. Accessibility & Design
 - **WCAG 2.2 AA**: All forms must be keyboard accessible and screen-reader friendly.
@@ -64,10 +66,17 @@ Zakat is a religious duty with specific rules.
 
 ## 🧪 Testing
 
-We require high test coverage, especially for calculation logic.
+We require high test coverage, especially for calculation logic. Run the package
+you touched; `npm test` at the root runs all three suites.
+
 ```bash
-npm test
+cd server && npm test
+cd client && npm test
+cd cli && npm test
 ```
+
+The server suite needs `TEST_DATABASE_URL`; `docs/testing.md` explains the
+`database is locked` failure and the correct setup.
 
 ## ⚖️ License
 

@@ -8,30 +8,30 @@
   </p>
 </div>
 
-![Version](https://img.shields.io/badge/release-1.0.0-blue.svg)
+![Version](https://img.shields.io/badge/release-1.3.3-blue.svg)
 ![License](https://img.shields.io/badge/license-AGPLv3-blue.svg)
 ![Status](https://img.shields.io/badge/status-stable-green.svg)
 ![Compliance](https://img.shields.io/badge/compliance-shariah--compliant-green.svg)
 
 ZakApp re-imagines the wealth purification experience by prioritizing user privacy, Fiqh precision, and modern design. Unlike other tools that send your Net Worth to a cloud server, ZakApp performs all calculations locally.
 
-> **v1.0.0 — Nur and Qamar.** The first stable release: the *ḥawl* is drawn as a moon-arc whose phase tracks the lunar year, the niṣāb basis is derived from your chosen school instead of held as a separate setting, asset values carry the date they were true, and the interface is properly right-to-left for Arabic. [Release notes](docs/release-notes/v1.0.md) · [Changelog](CHANGELOG.md)
+> **Privacy-first zakat, computed on your device.** Asset values, liabilities and payments are encrypted before sync; the calculator, hawl tracking and reports stay local. [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-[![Sustain ZakApp](https://img.shields.io/badge/Sustain-ZakApp-teal?style=for-the-badge&logo=kofi)](client/public/donate.html)
+[![Sustain ZakApp](https://img.shields.io/badge/Sustain-ZakApp-teal?style=for-the-badge&logo=kofi)](https://zakapp.org/donate)
 
 ## 🔒 Privacy First
 
-- **Zero-Knowledge Encryption**: Your payment data is encrypted with YOUR password before sync. Server literally cannot read it.
+- **Encrypted before sync**: Your payment data is encrypted with your password on this device before sync. The server stores ciphertext, not your financial values.
 - **Local-First Storage**: Uses RxDB (IndexedDB/SQLite) for offline-first with optional encrypted sync.
 - **Client-Side Encryption**: AES-256-GCM encryption powered by Web Crypto API (PBKDF2, 600k iterations).
 - **Migration Available**: Existing users can upgrade historical data via in-app wizard.
 
-> **Note:** As of v0.10.0, payment recipients and notes are encrypted client-side. Even with full database access, the server cannot decrypt your data. [Learn more](docs/ZERO_KNOWLEDGE_ARCHITECTURE.md)
+> **Note:** Payment recipients and notes are encrypted client-side before sync. Stored rows and backups are ciphertext; the sync service does not receive plaintext financial values. [Learn more](docs/ZERO_KNOWLEDGE_ARCHITECTURE.md)
 
 ## ✨ Features
 
 - **Precision Hawl Tracking**: Tracks Nisab thresholds based on Lunar Hijri calendar.
-- **Multi-Madhab Compliance**: Toggle between Hanafi, Shafi'i, Maliki, and Hanbali rulings.
+- **Multi-Madhab Transparency**: Compare Hanafi, Shafi'i, Maliki and Hanbali rulings with their sources.
 - **Asset Portfolio Management**: Detailed tracking for Gold, Crypto, 401k, and Real Estate.
 - **Offline-First & PWA**: Installable as a native app with full offline capabilities.
 - **Responsive Design**: Optimized for all device sizes with mobile-first UX.
@@ -122,7 +122,7 @@ We welcome contributions! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for det
 ### Known limitations, stated plainly
 
 - **Tablet widths (768–1024px) are not covered by the automated layout checks**, which measure phone and desktop only.
-- **One fiqh question is open:** whether the default niṣāb convention should be the gold or the silver basis. Both are available and the default preserves existing behaviour, so nothing changes for existing users. It is left to a qualified scholar rather than being settled here.
+- **Nisab conventions:** both the Hanafi pair (87.48 g gold / 612.36 g silver) and the Jamhur pair (85 g / 595 g) are available. The default preserves existing behaviour, and the choice remains a personal or scholar decision rather than something the app settles. See [ROADMAP.md](ROADMAP.md#nisab-grams).
 - **The hosted instance is a convenience, not a trust requirement.** Self-hosting is the only way to be certain of your own data, and that is the point of the licence.
 
 ## 📄 License

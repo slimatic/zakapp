@@ -135,14 +135,6 @@ vi.mock("../../src/hooks/useBestAction", () => ({
   useBestAction: () => ({ action: null }),
 }));
 
-vi.mock("../../src/hooks/useUserOnboarding", () => ({
-  useUserOnboarding: () => ({
-    currentStep: 1,
-    markComplete: vi.fn(),
-    completedSteps: [],
-  }),
-}));
-
 vi.mock("../../src/hooks/useMigration", () => ({
   useMigration: () => ({ status: "idle", needsMigration: false }),
 }));
@@ -150,12 +142,6 @@ vi.mock("../../src/hooks/useMigration", () => ({
 vi.mock("../../src/db", () => ({ resetDb: vi.fn(), getDb: vi.fn() }));
 
 // Dashboard child mocks
-vi.mock("../../src/components/dashboard/DashboardHeader", () => ({
-  DashboardHeader: () => <div data-testid="dashboard-header">Header</div>,
-}));
-vi.mock("../../src/components/dashboard/ActiveRecordWidget", () => ({
-  ActiveRecordWidget: () => <div>Active Record</div>,
-}));
 vi.mock("../../src/components/dashboard/WealthSummaryCard", () => ({
   WealthSummaryCard: () => <div>Wealth Summary</div>,
 }));
