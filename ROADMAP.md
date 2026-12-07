@@ -1,153 +1,280 @@
-# Project Ikhlas Renovation Roadmap
+# Project Ikhlas Roadmap
 
-This roadmap prioritizes the transformation of ZakApp into a pro-grade, privacy-first, open-source Islamic financial platform.
+ZakApp is a privacy-first, local-first zakat application. This file is the single
+forward-looking plan. `CHANGELOG.md` records what shipped; `docs/RELEASE-CADENCE.md`
+records the release process and lunar anchors.
 
-## Phase 1: Security & Compliance (CRITICAL)
-*Goal: Plug security holes and ensuring Fiqh basics are correct.*
+**Current cycle:** Rajab 1448, target 2026-12-10.
+**Next:** Sha'ban 1448, target 2027-01-09; Ramadan 1448, target 2027-02-08.
 
-- [x] **Secret Purge**: Remove hardcoded `JWT_SECRET` and `ENCRYPTION_KEY` from codebase.
-- [x] **History Scrub**: Use `git filter-repo` to remove secrets from commit history.
-- [x] **Fiqh Fix**: Implement proper 401k "Net Withdrawable" logic.
-- [x] **Fiqh Fix**: Replace approximate Hijri formula with precise calendar library.
+A release anchor starts preparation; it does not authorise shipping with a red suite
+or an untested upgrade path. Data safety outranks the date.
 
-## Phase 2: Architecture Flip (The "Local-First" Migration)
-*Goal: Move the "Source of Truth" from Server to Client.*
+## Released
 
-- [x] **Client DB**: Initialize `RxDB` with `sqlite-wasm` adapter in the React app.
-- [x] **Logic Port**: Refactor `ZakatCalculationService.ts` (Node.js) into pure TypeScript functions (`src/core/calculations/`).
-- [x] **Auth Switch**: Replace JWT auth with Local-First encryption (User Password calculates Key, no server auth required).
+- `v1.3.3` — link fix, dead-code removal and documentation pass (2026-12-07)
+- `v1.3.2` — rate limiting and static-analysis findings (2026-11-28)
+- `v1.3.1` — donation page stylesheet (2026-11-24)
+- `v1.3.0` — Jumada al-Akhirah 1448 (2026-11-19)
+- `v1.2.1` — SQLite URL hotfix (2026-11-12)
+- `v1.2.0` — payment tracking and data integrity (2026-11-11)
+- `v1.1.4` — dependency and security patch (2026-11-11)
+- `v1.1.3` — the key stays in the page (2026-11-04)
+- `v1.1.2` — the image starts (2026-10-30)
+- `v1.1.1`, `v1.1.0` — calculation integrity (2026-10-29)
+- `v1.0.2`, `v1.0.1` — Rabi al-Thani 1448 (2026-10-05)
+- `v1.0.0` — Nur and Qamar (2026-10-01)
 
-## Phase 3: UI/UX & Trust
-*Goal: Professionalize the visual language and accessibility.*
+## Rajab 1448 — 2026-12-10 (current)
 
-- [x] **Semantic Audit**: Replace `div` soup with `<article>`, `<section>`, `<form>`.
-- [x] **Accessibility Audit**: Ensure all forms have proper ARIA labels.
-- [x] **Dashboard Visualization**: Implement donut charts for Asset Breakdown.
-- [x] **Trust Signals**: Add "Encrypted locally" badges near sensitive inputs.
-- [x] **Trust Redesign**: Implement "Project Ikhlas" visual identity (Typography, Spacing).
+*Goal: a thin, honest release of work already merged, and documentation that tells
+the truth.*
 
-## Phase 3.5: Analytics Restoration (The "Insight" Engine)
-*Goal: Restore and enhance historical visualizations using Local-First data.*
+- [x] **v1.3.3**: cut from `develop` with the base-image and dependency refreshes
+  already merged, plus the corrected roadmap and documentation pass. No feature
+  scope.
+- [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
+  workflows; correct the README version badge and hero; remove Next.js from
+  `CONTRIBUTING.md`; replace the published production hostname examples with
+  placeholders; delete the retired agent-scaffolding record and prune the
+  superseded report layer.
+- [x] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
+  anchors to `docs/RELEASE-CADENCE.md`.
 
-- [x] **Wealth Trend**: Implement `Recharts` Area Chart for Net Worth over time (using Snapshot history).
-- [x] **Zakat Obligations**: Implement Bar Chart comparing Due vs. Paid per Nisab Year.
-- [x] **Payment Distribution**: Implement Donut Chart for `RecipientCategory` breakdown.
-- [x] **Asset Composition**:  Integrate existing `AssetsBreakdownChart` (Donut) into Analytics Dashboard.
-- [x] **Mobile Responsiveness**: Optimize chart legends and tooltips for small screens.
+## Sha'ban 1448 — 2027-01-09
 
-## Phase 3.6: Reporting & Documentation (The "Proof" Engine)
-*Goal: Generate privacy-first, printable reports for spiritual and financial auditing.*
+*Goal: numbers a user can verify, and a smaller repository.*
 
-- [x] **PDF Engine**: Integrate client-side PDF generation (e.g., `react-pdf`) ensures data never leaves device.
-- [x] **Hawl Statement**: Generate official "Zakat Year Record" showing Assets, Liabilities, and Net Math.
-- [x] **Payment Summary**: Exportable list of payments for tax/charity verification.
-- [x] **Methodology Report**: "Why this amount?" report citing specific Fiqh rules applied (e.g., "Silver Standard used", "401k Net Rule").
+- [ ] **v1.4.0 — nisab and methodology correctness**: honour the existing
+  `tola` / `aaoifi` preference on every surface (settings, calculation, query key,
+  tests); keep `tola` the default so an existing obligation does not move.
+  Reconcile the 85 g / 87.48 g contradictions in `client/src/data/methodologies.ts`
+  and label both conventions with their sources. Scholar review before merge.
+- [ ] **Calculation receipt inputs**: extend the existing encrypted
+  `calculationDetails` with a schema version and the frozen nisab price, gram
+  convention, FX rate and source, and exclusion list. No new model, no new PDF
+  surface; old records render as "inputs not recorded".
+- [ ] **Accessibility fixes**: correct `Button` `type`/`disabled` semantics;
+  associate field errors with their controls; replace the four hand-rolled
+  overlays with `ui/Modal`; raise the input border to 3:1 contrast. Add a
+  real-browser axe check for `/nisab-records` and `/analytics`.
+- [ ] **Repository reduction**: remove the dead dashboard, analytics, reminder and
+  export component stacks; delete one-off probe scripts; merge the duplicate
+  import/export screens and the two Hijri conversion services. Each deletion its
+  own PR with its tests, and no deletion of `shared_local.ts`, the encrypted-column
+  helpers, the dynamic PDF import, or `/api/zakat/*`.
+- [ ] **Documentation structure**: five docs groups (`start`, `using`, `reference`,
+  `project`, `archive`), governance files stay at the root, one index. Lower the
+  doc-count gate in the same commit as the merge.
 
-## Phase 4: Open Source Polish
-*Goal: Prepare for public scrutiny.*
+## Ramadan 1448 — 2027-02-08
 
-- [x] **License**: Add AGPL-3.0 headers to all files.
-- [x] **Code Cleanup**: Remove dead files (e.g., `ZakatCalculationService.ts` server-side file).
-- [x] **Contributors**: Update `CONTRIBUTING.md` with local-first guidelines.
-- [x] **Docs**: Create `architecture.md` explaining the privacy model.
+*Goal: Arabic-first, offline-capable, payment-ready before the month begins.*
 
-## Phase 5: Cloud Connectivity (Multi-Device Sync)
-*Goal: Enable seamless access across devices without compromising privacy.*
+Tag window: 2027-02-04 to 2027-02-06. Freeze on 2027-01-25. If a migration is not
+proved, the feature is cut, not the test.
 
-- [x] **Replication Plugin**: Enable RxDB Replication to a secure CouchDB/GraphQL endpoint.
-- [x] **E2E Encryption Layer**: Ensure all replicated data is encrypted on-device (Host-Proof Hosting).
-- [x] **Conflict Resolution**: "Last-Write-Wins" merging handled by RxDB; passwords auto-heal.
+- [ ] **v1.5.0 — Arabic UI and RTL**: complete the `ar` locale for onboarding,
+  assets, calculator, records and payments; finish logical-property spacing.
+- [ ] **Offline calculation with provenance**: calculate from the last successful
+  nisab response, stamped with its timestamp and source; allow offline drafts but
+  require acknowledgement before finalising. Never present a bundled price as current.
+- [ ] **One-tap year record**: hawl statement plus payment summary as one PDF,
+  including nisab basis, methodology, price source and per-asset rulings where
+  stored. Verify with the service worker controlling the origin.
+- [ ] **Payment continuity**: payment quick-add with asnaf default only when the
+  user chooses it, and a paid/remaining badge computed in the obligation currency.
+  Label it arithmetic, not proof of discharge.
+- [ ] **Reminders**: lead-time setting (30/14/7/1 days) and local notifications.
+  No server-side email fallback before v2.0; the settings blob is encrypted and
+  the server cannot read it.
+- [ ] **Ramadan dashboard card**: due, paid, remaining and hawl status on one
+  printable screen.
 
-## Phase 6: Performance & Privacy (The "Responsiveness" Engine)
-*Goal: Ensure the app feels instant and handles data lifecycle responsibly.*
+## v2.0 — entry criteria, not a date
 
-- [x] **Realtime "Live" Sync**: Replace polling-based sync with RxDB Live Replication to ensure instant data availability and reduce network overhead on navigation.
-- [x] **Secure Remote Purge**: Implement authoritative deletion where "Clear Data" ensures removal from Cloud/CouchDB immediately.
-- [x] **Offline Caching Strategy**: Optimize standard browser caching to prevent re-fetching static assets.
+A major version is earned by a breaking change that cannot be expressed additively,
+not by a marketing calendar. All five gates must hold:
 
-## Phase 7: V1.0 Launch Readiness (The "Onboarding" Engine)
-*Goal: Remove friction for non-expert users and ensure rock-solid privacy.*
+1. **One calculation engine.** The client calculator and server engine consume one
+   canonical rule-set in `shared/`; a parity table covers every school, nisab basis
+   and debt-deduction scope. Server routes become adapters.
+2. **Versioned cryptography.** A `ZK2` envelope carries its algorithm, KDF
+   parameters and key identity; KDF parameters are stored per vault; `ZK1` remains
+   readable; a rekey drill has been run on a realistic vault and measured.
+3. **Legacy data closed out.** Pre-RxDB plaintext rows are drained, or an export
+   and cutover date is published. "Everything is encrypted" is never claimed for
+   rows that are not.
+4. **A justified break.** The breaking item cannot be additive; the additive
+   alternative was written down and rejected; a one-way migration exists with an
+   export the user can run first and a restore rehearsal on a production copy.
+5. **A safe runway.** Scope is frozen two lunar months before the tag; `1.x`
+   receives one further security release after the branch cut.
 
-- [x] **Knowledge Hub**: "Zakat Encyclopedia" (Static & Offline-ready) accessible via Settings/Sidebar.
-- [x] **Onboarding Wizard**: Interactive first-run tutorial covering Assets, Liabilities, Nisab Records, and Payments.
-- [x] **Terminology Trust**: Add rich tooltips for 'Hawl', 'Nisab' with Arabic script and simple definitions.
-- [x] **Dashboard Action Cards**: Replace "Smart Navigation" with simple "Next Best Action" cards (e.g., "Add Assets" if empty).
-- [x] **Date Localization**: Dual display (Gregorian/Hijri) with +/- 1 day moon adjustment settings.
-- [x] **Critical Hotfix**: Resolve Profile Update issue where updating the user information like Name username and email address does not persist (User Details Persistence). Improve this.
+Candidate headlines: `ZK2` envelope and KDF agility; one rule engine; retirement of
+the legacy plaintext tables. Household sharing is **not** a v2.0 candidate: it needs
+a multi-recipient key design, revocation and a threat model.
 
-## Phase 8: Code Cleanup (Pre-Launch Polish)
-*Goal: Ensure codebase is production-ready, maintainable, and open-source quality.*
+## Decisions
 
-- [x] **Console Cleanup**: Replace debug `console.log` statements with structured logging (20+ files identified).
-- [x] **Financial Precision**: Replace `parseFloat`/`parseInt` with Decimal.js in financial calculations.
-- [x] **Large File Refactors**:
-  - [x] Split `AssetForm.tsx` (850 lines) into smaller components.
-  - [ ] Extract modals from `NisabYearRecordsPage.tsx` (717 lines). *(tracked in #341)*
-  - [x] Extract crypto/sync logic from `AuthContext.tsx` (669 lines) to `AuthService.ts`.
-- [x] **Unused Imports**: Run ESLint auto-fix to remove unused imports across all files. *(completed in v0.14.0 — AST-safe via `eslint-plugin-unused-imports`, PR #335; unused-variable triage tracked in #340)*
-- [x] **TODO Resolution**: Address remaining `TODO-HASH-OF-KEY` placeholders in AuthContext.
+These were open in the previous roadmap. The decision is recorded here so the same
+question is not reopened by accident.
 
-## Phase 8.5: v0.13.0 Stability Cycle (Muharram 1448 — Oct 2026)
-*Goal: Ship a stability release with zero data-loss risk on upgrade.*
+### Nisab grams
 
-- [x] **Data Safety**: Remove `db push --accept-data-loss` fallback; migration-safety regression test gates every PR (#326).
-- [x] **Password Reset**: Real token flow (crypto-random, persisted, emailed) + confirm-reset endpoint (#311, #327).
-- [x] **Session Invalidation**: Durable `UserSession` persistence; restart-surviving refresh rejection; real logout (#312, #328).
-- [x] **Release Cadence**: Hijri moon-cycle release process documented (`docs/RELEASE-CADENCE.md`).
+**Decision:** the app offers both verified conventions as an explicit user setting,
+with `tola` as the default for existing users. It does not infer the pair from the
+school until a scholar has reviewed the per-school mapping.
 
-## Phase 8.6: v0.14.0 Cycle — Security Sweep, Dark Mode & Blue-Ocean Start (Sep 2026)
-*Goal: zero known prod-dependency vulnerabilities, dark mode, and the first competitive-research quick win.*
+- Hanafi: 87.48 g gold / 612.36 g silver — 7.5 / 52.5 tola at 11.6638 g; attributed
+  to Mufti Muhammad Shafi (Deoband) and the Jamiatul Ulama KZN in Joe Bradford's
+  *Simple Zakat Guide*.
+- Jamhur / modern: 85 g gold / 595 g silver — 20 mithqal at 4.25 g and 200 dirham
+  at 2.975 g; described as the view of most modern scholars by the Jordan General
+  Iftaa' Department (fatwa 854) and adopted by AAOIFI Shari'ah Standard 35 and
+  ZATCA.
 
-- [x] **Security deps**: server prod 7→0 vulns, client prod 10→2 (residual = react-router v7-only, #339) (#332)
-- [x] **Dark mode "Ikhlas Night"**: additive class-strategy theme + header toggle, zero light-mode change (#336)
-- [x] **Hawl countdown milestones**: due-soon / hawl-complete urgency on the dashboard (#337)
-- [x] **#320 unused imports**: AST-safe removal, eslint configs established (#335)
-- [x] **A11y suite revived**: WCAG 2.1 AA jest-axe tests + heading-order fixes (#333)
-- [ ] **Blue-ocean follow-ons**: multi-madhab transparency engine, retirement-account method options, family pooling *(spec needed — see zakapp-competitive-research.md)*
-- [ ] **i18n foundation** (#338)
+Both are legitimate; the choice moves the obligation threshold by about 2.8%.
+Which convention a person follows is a personal or scholar decision. The app
+computes and cites; it does not rule. The previous claim that Morocco and
+Al-Azhar formally adopt 85/595 could not be retrieved and has been removed.
+See `docs/plans/methodology-audit-2026-09-25.md` §3.2.
 
-## Phase 9: Technical Debt & Stability (Post-Launch)
-*Goal: Harden the development environment and ensure long-term maintainability.*
+### Two rule-sets
 
-- [ ] **Unified Testing**: Migrate Server tests to `vitest` (matching Client) to remove fragile Jest/JSDOM polyfills.
-- [ ] **Strict Financial Typing**: Enforce `Decimal` type across all shared interfaces to prevent `number` regression.
-- [ ] **CI/CD Reliability**: Resolve `npm run build` permission issues permanently in deployment scripts.
+**Decision:** one canonical rule-set lives in `shared/`; both the client calculator
+and the server engine consume it, and the server routes become adapters. A parity
+test across schools and nisab bases gates the change. This is an engineering
+decision; the content of the rules remains subject to scholar review.
 
-## Phase 10: v1.0 Release Readiness (current — Sha'ban/Muharram 1448)
+### Snapshot base
 
-*Goal: a release-mergeable line and honest calculation surfaces.*
+**Decision:** snapshots are an analytics surface, not an obligation surface. The
+stored `zakatDue` must either come from the canonical calculator or be labelled
+non-authoritative and removed from every obligation display. Summing raw asset
+values with no zakatability rules, liability deduction or currency normalization is
+not a zakat base.
 
-- [x] **Branch reconciliation**: `main` ↔ `develop` diverged by 0 conflicts; 19 Dependabot
-  majors triaged (safe: vite-plugin-pwa, Prisma 6→7; unsafe: Tailwind 4 breaks the build).
-- [x] **Dev deploy integrity**: `scripts/deploy-dev-site.sh` builds into `dist.next` and swaps
-  atomically — a straight-to-`dist` build served HTML-for-JS for ~9s on every rebuild (#537,
-  #538).
-- [x] **Runtime config**: `client/public/config.js` restores `window.APP_CONFIG`, which a
-  blanket `.gitignore` `*.js` rule had been excluding from the repo; login on any non-localhost
-  host was broken by the resulting `localhost:3001` fallback (#532).
-- [x] **Payments vocabulary**: client offered 8 non-canonical recipient categories, one of
-  which (`general`) the server rejects — silently losing payments. Now the 8 asnaf of
-  at-Tawbah 9:60, guarded by `check-payment-vocabulary.py` (#533).
-- [x] **Nisab basis**: the modal let users pick a basis the calculation ignored; now derived
-  from the school (#535).
-- [x] **Doc hygiene**: `docs/` markdown 522 → 90 files; superseded archive and duplicate
-  report layers purged; broken relative links 79 → 0 (#539, #540).
+### Legacy plaintext data
 
-### Open — needs a decision before v1.0
+**Decision:** publish an export path and a cutover date before v2.0. No silent
+claim that all stored rows are encrypted, and no deletion of a legacy account
+without a tested restore.
 
-- [ ] **Nisab grams, per madhab**: the code uses one global pair (87.48g/612.36g, the Hanafi
-  standard) for every school, but the majority standard is 85g/595g, and the UI's own
-  methodology data still says 85/595. Joe Bradford's *Simple Zakat Guide* — the source this
-  codebase already cites — distinguishes them as **Hanafi 87.48/612.36** vs **Jamhur
-  85/595** (adopted by AAOIFI and the Al-Azhar, Jordan, Malaysia, Morocco and KSA fatwa
-  bodies). The fix is to select the pair by madhab, not to pick one. Correctness of the
-  figures is a scholar question. See `docs/plans/methodology-audit-2026-09-25.md` §3.2.
-- [ ] **Two disagreeing madhhab rule-sets**: the client calculator and the server engine hold
-  independent per-madhhab rule-sets and can select a different nisab basis and debt-deduction
-  scope for the same user. Which is canonical is a product and fiqh decision.
-  (`methodology-audit-2026-09-25.md` §1)
-- [ ] **Invented threshold**: `server/src/services/snapshot.service.ts` uses a hardcoded
-  `nisabThreshold = 7500` that feeds a stored `zakatDue` — it must calculate or refuse.
-- [ ] **Contrast**: 7 nodes in `/nisab-records` and `/analytics` (#507).
-- [ ] **CI reliability**: `Secret Detection Scan` flakes on an unauthenticated gitleaks
-  version lookup (#534).
+### Family pooling
+
+**Decision:** deferred to v2.x. It requires multi-recipient key exchange,
+revocation and re-encryption; a shared login or server-side decryption would
+collapse the privacy model.
+
+## Security and cryptography
+
+The current client vault is PBKDF2-HMAC-SHA256 (600,000 iterations) to AES-256-GCM,
+stored as an unversioned `ZK1:<iv>:<ciphertext>` string. Some legacy server-side
+ciphertext predates the current authenticated format. TLS terminates at Caddy; the
+public edge is Cloudflare.
+
+**Do now, in order:**
+
+- Add `ZK2`: base64url header with algorithm, KDF parameters and key id, plus
+  optional AAD binding to collection, record id and field. Keep `ZK1` readable.
+- Store KDF parameters per vault instead of hardcoding them in three call sites.
+- Bind ciphertext to its row with AAD; re-encrypt legacy values on next write.
+- Inventory legacy server-side ciphertext and retire the old decrypt path after
+  migration, never before.
+- Run the existing `VaultRekey` path as a measured drill before calling it a
+  migration tool.
+- Verify the origin's TLS hybrid group (`X25519MLKEM768`) and pin the Caddy image;
+  do not leave `tls internal { on_demand }` as the production answer.
+- Make `npm audit --omit=dev --audit-level=high` and the CodeQL analyze step
+  blocking before v2.0; keep dev-dependency findings report-only.
+
+**Post-quantum stance:** AES-256-GCM already retains roughly 128-bit security
+against Grover; do not PQ-wrap stored rows and do not ship a wasm PQC dependency.
+The harvest-now-decrypt-later exposure is the login and key-derivation path, the
+plaintext backup export, and legacy plaintext rows — not the `ZK1` blobs. Transport
+PQ is already available at the edge (RFC 10024, `X25519MLKEM768`); browser WebCrypto
+does not yet expose ML-KEM. Revisit a ML-KEM-768 wrap of a future data-encryption key
+when WebCrypto ships it, and treat NIST IR 8547's 2030/2035 deprecation dates as the
+planning horizon.
+
+## Backlog
+
+Unscheduled work, with the decision or evidence it is waiting on.
+
+- **Strict Decimal typing** — 83 money-typed fields in `shared/src` still use
+  `number`; introduce one branded type and a lint gate before widening.
+- **Login key derivation** — separate the authentication secret from the vault key
+  so the server never receives the key-derivation input; prototype and dual-accept
+  during migration.
+- **Session tokens** — move refresh tokens to httpOnly cookies and add a durable
+  token version for revocation.
+- **Rate limiting and IP trust** — verify the client IP behind Cloudflare/Caddy;
+  key login by IP and account; add lockout and prune the limiter map.
+- **CouchDB access** — require a strong secret and authenticated access to `/db`;
+  no default credentials.
+- **Origin matching** — use parsed hostname equality rather than substring or
+  wildcard matching.
+- **Request limits** — default JSON to 1 MB; raise only on sync and import routes.
+- **Mixed-currency totals** — never show `0` for a non-empty portfolio; show
+  per-currency subtotals and excluded rows, and block finalisation until rates are
+  known or a dated cached rate is accepted.
+- **Service worker** — purge the API cache on logout; verify the served chunk
+  carries the new version before announcing a release.
+- **Performance** — memoise the auth context value; measure the entry chunk after
+  the build is reproduced; fix or delete the Lighthouse config; batch the
+  historical backport inserts.
+- **Dead build scripts** — `scripts/build.sh` and `scripts/setup.sh` reference
+  removed `backend/` and `frontend/` directories.
+- **Dependency and container cadence** — keep base images pinned; keep the
+  four-workflow set (`test`, `security-scan`, `docker-hub`, `deps-published`)
+  accurate.
+- **Family pooling** — v2.x, after the key design.
+
+## Archive
+
+Phases 1–10 delivered v0.1 through v1.0.0. They are closed; completed work is
+recorded in `CHANGELOG.md` and git history. No unchecked box remains here.
+
+<details>
+<summary>Phase history (v0.1–v1.0.0)</summary>
+
+- **Phase 1 — Security and compliance:** secret purge, history scrub, 401k net
+  withdrawable logic, precise Hijri calendar.
+- **Phase 2 — Local-first architecture:** RxDB with sqlite-wasm, calculation logic
+  ported to pure TypeScript, password-derived vault key.
+- **Phase 3 — UI, UX and trust:** semantic HTML, ARIA labels, donut charts,
+  encrypted-locally badges, Nur and Qamar visual identity.
+- **Phase 3.5 — Analytics:** wealth trend, due-versus-paid, recipient
+  distribution, asset composition, mobile chart polish.
+- **Phase 3.6 — Reporting:** client-side PDF, hawl statement, payment summary,
+  methodology report.
+- **Phase 4 — Open source polish:** AGPL headers, dead-file removal, contributor
+  guide, architecture documentation.
+- **Phase 5 — Multi-device sync:** RxDB replication, encrypted host-proof
+  hosting, last-write-wins conflict handling.
+- **Phase 6 — Performance and privacy:** live replication, secure remote purge,
+  offline caching.
+- **Phase 7 — v1.0 onboarding:** knowledge hub, onboarding wizard, terminology
+  tooltips, next-action cards, dual calendars, profile persistence.
+- **Phase 8 — Pre-launch cleanup:** structured logging, Decimal.js, large-file
+  splits, unused-import removal, TODO cleanup.
+- **Phase 8.5 — Stability:** migration-safety gate, password reset, durable
+  sessions, Hijri release cadence.
+- **Phase 8.6 — Security and dark mode:** dependency sweep, Ikhlas Night, hawl
+  milestones, a11y suite, first multi-madhab work.
+- **Phase 9 — Technical debt:** server tests moved to vitest; remaining Decimal
+  typing and build-script items moved to the backlog above.
+- **Phase 10 — v1.0 release:** branch reconciliation, atomic dev deploy, runtime
+  config, canonical asnaf vocabulary, nisab basis, docs reduction.
+
+</details>
+
+## Working agreement
+
+- A phase section is removed or archived when it closes. `Current` means this
+  cycle only. Nothing unchecked is left in the archive.
+- Every backlog item names the decision or evidence it is waiting on.
+- Every release carries a migration path, a tested backup and a rollback.
+- Fiqh questions go to a qualified scholar before code; the app cites sources and
+  records the user's choice, and never issues a ruling.

@@ -31,8 +31,13 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
   onChange,
   className = '',
   children,
+  id,
   ...props
 }, ref) => {
+  const generatedId = React.useId();
+  const selectId = id || generatedId;
+  const errorId = error ? `${selectId}-error` : undefined;
+  const describedBy = [props['aria-describedby'], errorId].filter(Boolean).join(' ') || undefined;
   const baseClasses = 'w-full px-3 py-2 border border-border-strong rounded-md shadow-sm bg-card focus:outline-none focus:ring-2 focus:ring-ring';
   const errorClasses = error ? 'border-danger focus:ring-danger' : '';
   const classes = `${baseClasses} ${errorClasses} ${className}`;
@@ -45,16 +50,24 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(({
   return (
     <div className="space-y-1">
       {label && (
-        <label className="block text-sm font-medium text-foreground">
+        <label htmlFor={selectId} className="block text-sm font-medium text-foreground">
           {label}
           {props.required && <span className="text-danger ms-1">*</span>}
         </label>
       )}
-      <select ref={ref} className={classes} onChange={handleChange} {...props}>
+      <select
+        {...props}
+        ref={ref}
+        id={selectId}
+        className={classes}
+        onChange={handleChange}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+      >
         {children}
       </select>
       {error && (
-        <p className="text-sm text-danger">{error}</p>
+        <p id={errorId} className="text-sm text-danger">{error}</p>
       )}
     </div>
   );
