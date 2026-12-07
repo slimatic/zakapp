@@ -8,7 +8,7 @@
   </p>
 </div>
 
-![Version](https://img.shields.io/badge/release-1.3.2-blue.svg)
+![Version](https://img.shields.io/badge/release-1.3.3-blue.svg)
 ![License](https://img.shields.io/badge/license-AGPLv3-blue.svg)
 ![Status](https://img.shields.io/badge/status-stable-green.svg)
 ![Compliance](https://img.shields.io/badge/compliance-shariah--compliant-green.svg)

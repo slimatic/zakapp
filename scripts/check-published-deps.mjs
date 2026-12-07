@@ -55,7 +55,7 @@ function readBase(file) {
 
 async function published(spec) {
   const at = spec.lastIndexOf("@");
-  const url = `https://registry.npmjs.org/${spec.slice(0, at).replace("/", "%2F")}/${spec.slice(at + 1)}`;
+  const url = `https://registry.npmjs.org/${spec.slice(0, at).replaceAll("/", "%2F")}/${spec.slice(at + 1)}`;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { accept: "application/json" } });
