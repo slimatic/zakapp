@@ -149,7 +149,7 @@ export const HelpSupport = () => {
                         Check out our official documentation on GitHub or open an issue if you find a bug.
                     </p>
                     <a
-                        href="https://github.com/zakapp/zakapp"
+                        href="https://github.com/slimatic/zakapp"
                         target="_blank"
                         rel="noreferrer"
                         className="mt-4 inline-block text-primary hover:underline"
