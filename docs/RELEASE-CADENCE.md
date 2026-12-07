@@ -146,6 +146,7 @@ and why.
 | v1.3.0 | 2026-11-19 | 9 Jumada al-Akhirah 1448, waxing gibbous | **Yes** — waxing gibbous |
 | v1.3.1 | 2026-11-24 | 14 Jumada al-Akhirah 1448 | **No** — patch |
 | v1.3.2 | 2026-11-28 | 17 Jumada al-Akhirah 1448 | **No** — patch |
+| v1.3.3 | 2026-12-07 | 27 Jumada al-Akhirah 1448 | **No** — patch, shipped ahead of the Rajab anchor |
 
 **v0.17.0 was released off-anchor, deliberately.** The work was finished and verified: the
 full suite green, and the upgrade path proven against a copy of a live production database
