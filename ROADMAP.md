@@ -37,7 +37,7 @@ the truth.*
   `CONTRIBUTING.md`; replace the published production hostname examples with
   placeholders; delete the retired agent-scaffolding record and prune the
   superseded report layer.
-- [ ] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
+- [x] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
   anchors to `docs/RELEASE-CADENCE.md`.
 
 ## Sha'ban 1448 — 2027-01-09
