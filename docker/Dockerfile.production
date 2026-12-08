@@ -30,9 +30,9 @@ COPY --from=base /app /app
 
 # Install dependencies for client and shared
 # We install root deps too just in case
-RUN npm install
-RUN cd shared && npm install
-RUN cd client && npm install
+RUN npm ci
+RUN cd shared && npm ci
+RUN cd client && npm ci
 
 # Copy source code for client and shared
 COPY shared/ ./shared/
@@ -63,9 +63,9 @@ COPY --from=base /app /app
 RUN apt-get update && apt-get install -y python3 make g++ openssl && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies for server and shared
-RUN npm install
-RUN cd shared && npm install
-RUN cd server && npm install
+RUN npm ci
+RUN cd shared && npm ci
+RUN cd server && npm ci
 
 # Copy source code for server and shared
 COPY shared/ ./shared/
@@ -82,7 +82,7 @@ RUN cd server && npm run build
 
 # Drop devDependencies from the server tree before the production stage copies it.
 #
-# `npm install` above is deliberate — tsc and the @types packages are devDependencies
+# `npm ci` above installs devDependencies too — tsc and the @types packages are devDependencies
 # and the build needs them. Without this step they travel into the runtime image: the
 # published backend ships vitest, ts-node and eslint inside /app/server/node_modules.
 #
