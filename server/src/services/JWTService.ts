@@ -40,6 +40,13 @@ export class JWTService {
     if (!hasAccessSecret || !hasRefreshSecret) {
       // Never log secret material — these logs are routinely pasted into issues.
       // See #395 / #267.
+      // A generated secret changes on every restart, so every issued token dies
+      // with the container (#267). Fine for a dev box, never for a deployment.
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error(
+          '[JWTService] JWT_ACCESS_SECRET/JWT_SECRET and JWT_REFRESH_SECRET/REFRESH_SECRET must be set in production'
+        );
+      }
       console.warn('[JWTService] Access/refresh token secrets are not fully configured from the environment; using generated secrets.');
     }
   }
