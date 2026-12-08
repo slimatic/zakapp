@@ -46,7 +46,7 @@ import { prisma } from '../../utils/prisma';
 import { YearlySnapshotModel } from '../YearlySnapshot';
 import { EncryptionService } from '../../services/EncryptionService';
 
-const KEY = 'test-encryption-key-for-yearly-snapshot';
+const KEY = '11'.repeat(32); // 64 hex chars = 32 bytes
 
 const encrypt = (value: number) => EncryptionService.encrypt(String(value), KEY);
 const decrypt = async (ciphertext: string) =>
