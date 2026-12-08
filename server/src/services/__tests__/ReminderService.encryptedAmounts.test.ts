@@ -44,7 +44,7 @@ import { ReminderEventModel } from '../../models/ReminderEvent';
 import { YearlySnapshotModel } from '../../models/YearlySnapshot';
 import { PaymentRecordModel } from '../../models/PaymentRecord';
 
-const KEY = 'test-encryption-key-for-reminder-service';
+const KEY = '33'.repeat(32); // 64 hex chars = 32 bytes
 
 const encrypt = (value: string) => EncryptionService.encrypt(value, KEY);
 
