@@ -5,6 +5,10 @@
 
 set -e
 
+# The .env written below holds the JWT signing key and the payment-encryption
+# key; keep it unreadable to every other local account for the whole run.
+umask 077
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
