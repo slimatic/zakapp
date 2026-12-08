@@ -490,16 +490,25 @@ export class EncryptionService {
         keyBuffer = Buffer.from(key, 'utf8');
       }
 
-      if (keyBuffer.length === this.KEY_LENGTH) {
-        return keyBuffer;
-      } else if (keyBuffer.length > this.KEY_LENGTH) {
-        return keyBuffer.subarray(0, this.KEY_LENGTH);
-      } else {
-        const paddedKey = Buffer.alloc(this.KEY_LENGTH);
-        keyBuffer.copy(paddedKey);
-        return paddedKey;
+      if (keyBuffer.length !== this.KEY_LENGTH) {
+        // A short key used to be zero-padded and a long one truncated, so a
+        // typo or a placeholder silently produced working-but-weak ciphertext.
+        throw new Error(
+          `ENCRYPTION_KEY resolves to ${keyBuffer.length} bytes, expected ${this.KEY_LENGTH}. ` +
+            'Use 64 hex characters (openssl rand -hex 32) or 44 base64 characters.'
+        );
       }
+      if (/^[0-9a-fA-F]{32}$/.test(key)) {
+        // 32 hex chars is 16 bytes of entropy read as 32 ASCII bytes: 128-bit,
+        // not 256. Accepted so existing deployments keep working.
+        console.warn(
+          '[security] ENCRYPTION_KEY is a 32-character hex string (128-bit effective). ' +
+            'Switch to `openssl rand -hex 32` (64 chars) at the next re-encrypt.'
+        );
+      }
+      return keyBuffer;
     } catch (error) {
+      if (error instanceof Error && error.message.startsWith('ENCRYPTION_KEY')) throw error;
       throw new Error('Invalid encryption key format');
     }
   }

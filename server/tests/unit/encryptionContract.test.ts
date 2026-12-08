@@ -22,7 +22,7 @@ import crypto from 'crypto';
 
 // A valid 32-character key (the service asserts exactly this length).
 const KEY = 'test-encryption-key-32-chars-ok!';
-const KEY_B = 'another-encryption-key-32-chars!!';
+const KEY_B = 'another-encryption-key-32-chars!';
 
 describe('round trip: data survives encryption and decryption', () => {
   it('recovers the exact plaintext for an async string round trip', async () => {
@@ -159,13 +159,12 @@ describe('key handling', () => {
     expect(await EncryptionService.decrypt(ct, k)).toBe('generated key test');
   });
 
-  it('normalizeKey silently pads or truncates an off-length key rather than rejecting it', async () => {
-    // The constructor enforces 32 chars for ENCRYPTION_KEY, but normalizeKey
-    // pads short keys and truncates long ones. So a short key is accepted here.
-    // Documented, not endorsed: a silently padded key is easy to get wrong across
-    // environments.
-    const ct = await EncryptionService.encrypt('short key value', 'short-key');
-    expect(await EncryptionService.decrypt(ct, 'short-key')).toBe('short key value');
+  it('rejects an off-length key instead of padding or truncating it', async () => {
+    // A silently padded key is easy to get wrong across environments: a typo or
+    // a placeholder produced working-but-weak ciphertext with no signal.
+    await expect(EncryptionService.encrypt('short key value', 'short-key')).rejects.toThrow(
+      /ENCRYPTION_KEY|Invalid encryption key/
+    );
   });
 });
 
