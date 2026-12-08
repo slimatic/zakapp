@@ -36,7 +36,7 @@ describe('AnalyticsService - Cache Logic', () => {
   const mockUserId = 'test-user-123';
 
   beforeEach(() => {
-    process.env.ENCRYPTION_KEY = 'test-encryption-key-32-characters!!';
+    process.env.ENCRYPTION_KEY = 'test-encryption-key-32-chars-!!!';
     service = new AnalyticsService();
     vi.clearAllMocks();
   });
