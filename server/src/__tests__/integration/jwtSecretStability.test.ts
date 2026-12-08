@@ -20,7 +20,7 @@ import { PrismaClient } from '@prisma/client';
 // Set secrets BEFORE importing app so JWTService picks them up
 process.env.JWT_SECRET = 'test-secret-stable-jwt-267';
 process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-stable-267';
-process.env.ENCRYPTION_KEY = 'test-encryption-key-32bytes-267';
+process.env.ENCRYPTION_KEY = 'test-encryption-key-32-chars-!!!';
 process.env.NODE_ENV = 'test';
 
 import app from '../../app';
