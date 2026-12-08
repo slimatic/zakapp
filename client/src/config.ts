@@ -94,16 +94,8 @@ export const getCouchDbUser = (): string => {
   return import.meta.env.VITE_COUCHDB_USER || 'admin';
 };
 
-/**
- * @deprecated Will be removed after JWT implementation
- * Temporary: Used for Basic Auth before JWT migration
- */
-export const getCouchDbPassword = (): string => {
-  if (typeof window !== 'undefined' && window.APP_CONFIG?.COUCHDB_PASSWORD) {
-    return window.APP_CONFIG.COUCHDB_PASSWORD;
-  }
-  return import.meta.env.VITE_COUCHDB_PASSWORD || 'password';
-};
+// getCouchDbPassword was removed with the config.js entry that published it:
+// a password written into /config.js is readable by every anonymous visitor.
 
 export const getFeedbackEmail = (): string => {
   // Check for runtime configuration
