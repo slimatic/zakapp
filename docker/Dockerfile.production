@@ -108,7 +108,7 @@ RUN cd server && npm prune --omit=dev
 # ----------------------------------------
 # Production Stage - Frontend (nginx)
 # ----------------------------------------
-FROM nginx:1.31.9-alpine AS frontend-production
+FROM nginx:1.31.10-alpine AS frontend-production
 
 # Copy client build from client-builder
 # Since output is static files, it doesn't matter that builder was different arch
