@@ -27,7 +27,6 @@
 import type * as WebPushTypes from 'web-push';
 let webpush: typeof WebPushTypes | null = null;
 try {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
   webpush = require('web-push');
 } catch (err) {
   // web-push absence is handled gracefully (push disabled).
