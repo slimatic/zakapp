@@ -18,7 +18,6 @@
 // Import Prisma client at runtime using `require` so tests can run even when
 // `prisma generate` hasn't been executed in the environment (some CI/dev
 // containers may lack permission to regenerate client files).
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { PrismaClient } = require('@prisma/client') as { PrismaClient: new (opts?: any) => any };
 import { EncryptionService } from './EncryptionService';
 import { sqliteAdapter } from '../config/prismaAdapter';

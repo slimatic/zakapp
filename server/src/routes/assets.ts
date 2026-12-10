@@ -462,7 +462,6 @@ router.put('/:id',
       const auditLogId = generateUUID();
 
       // Destructure to exclude sensitive fields
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { value, encryptedValue, ...safeAssetData } = deletedAsset;
 
       // Return response with deletion information

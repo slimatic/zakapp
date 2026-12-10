@@ -32,7 +32,6 @@
 // Import Prisma client at runtime so tests can run even if the generated
 // client files are not writable in the environment (some containers have
 // restricted permissions). This avoids TS compiler errors during tests.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 // const { PrismaClient } = require('@prisma/client') as { PrismaClient: new (opts?: any) => any };
 import { PrismaClient, Prisma } from '@prisma/client';
 import { sqliteAdapter } from './prismaAdapter';

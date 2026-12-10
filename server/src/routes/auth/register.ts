@@ -322,7 +322,6 @@ router.post('/register',
         return;
       }
 
-      // eslint-disable-next-line no-console
       logger.error('Registration error:', error);
 
       res.status(500).json({
