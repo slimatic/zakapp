@@ -821,5 +821,3 @@ export interface FinalizeRecordDto {
 export interface UnlockRecordDto {
     unlockReason?: string;
 }
-
-
