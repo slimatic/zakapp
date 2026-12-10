@@ -19,7 +19,6 @@
 // Uses runtime require to avoid TS compile-time issues in environments where
 // `npx prisma generate` cannot be executed (e.g., restricted CI containers).
 // The client will respect TEST_DATABASE_URL when present for deterministic tests.
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { PrismaClient } = require('@prisma/client');
 import { sqliteAdapter } from '../config/prismaAdapter';
 

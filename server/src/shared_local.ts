@@ -821,6 +821,3 @@ export interface FinalizeRecordDto {
 export interface UnlockRecordDto {
     unlockReason?: string;
 }
-
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
