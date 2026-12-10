@@ -147,7 +147,6 @@ router.post('/',
         calculation
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Calculation error:', error);
 
 
@@ -218,7 +217,6 @@ router.get('/',
         ...result
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Get calculations error:', error);
 
       if (error instanceof z.ZodError) {
@@ -270,7 +268,6 @@ router.get('/trends/analysis',
         trends
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Get trends error:', error);
 
       if (error instanceof z.ZodError) {
@@ -319,7 +316,6 @@ router.get('/:id',
         calculation
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Get calculation error:', error);
 
       const errorMessage = getErrorMessage(error);
@@ -374,7 +370,6 @@ router.post('/compare',
         comparison
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Compare calculations error:', error);
 
       if (error instanceof z.ZodError) {
@@ -449,7 +444,6 @@ router.patch('/:id/notes',
         calculation
       });
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Update notes error:', error);
 
       if (error instanceof z.ZodError) {
@@ -504,7 +498,6 @@ router.delete('/:id',
 
       return res.status(200).json(result);
     } catch (error) {
-      // eslint-disable-next-line no-console
       logger.error('Delete calculation error:', error);
 
       const errorMessage = getErrorMessage(error);
