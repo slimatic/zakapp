@@ -823,4 +823,3 @@ export interface UnlockRecordDto {
 }
 
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
