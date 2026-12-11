@@ -64,7 +64,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@swc/core": "1.16.22",
     "@types/bcryptjs": "^3.0.0",
-    "@types/cheerio": "^1.0.0",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",
     "@types/jsdom": "^30.0.0",
