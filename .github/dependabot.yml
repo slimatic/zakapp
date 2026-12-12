@@ -170,6 +170,12 @@ updates:
   - package-ecosystem: docker
     directory: /docker
     schedule: { interval: weekly, day: monday }
+    # node 26 breaks Prisma's schema validation on the emulated arm64
+    # build (P1012, every field name resolves empty). Retry the major
+    # when Prisma supports the newer runtime there.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
     labels: ["dependencies"]
 
   - package-ecosystem: github-actions
