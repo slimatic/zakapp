@@ -101,7 +101,7 @@
   "license": "AGPL-3.0-or-later",
   "overrides": {
     "effect": "^3.22.1",
-    "uuid": "^14.0.0",
+    "uuid": "$uuid",
     "qs": "^6.16.0",
     "undici": "^7.29.1",
     "minimatch": "^11.0.1"
