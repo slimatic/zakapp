@@ -259,8 +259,14 @@ collect_admin_emails() {
     while true; do
         read -p "Enter admin email addresses (comma-separated): " admin_emails
         
-        # Allow empty input (optional)
+        # Allow empty input (optional). Clear the old shipped default first: an
+        # allowlist entry grants admin to whoever registers that address, and a
+        # fresh install must not inherit admin@example.com just because the
+        # operator pressed Enter.
         if [ -z "$admin_emails" ]; then
+            if grep -q '^ADMIN_EMAILS=admin@example.com$' "$ENV_FILE"; then
+                sed -i 's|^ADMIN_EMAILS=admin@example.com$|ADMIN_EMAILS=|' "$ENV_FILE"
+            fi
             print_warning "No admin emails specified. You can add them later by editing the .env file."
             return
         fi
