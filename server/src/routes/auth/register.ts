@@ -18,6 +18,7 @@ import express from 'express';
 import { Request as ExpressRequest, Response as ExpressResponse } from 'express';
 import { jwtService } from '../../services/JWTService';
 import { handleValidationErrors, validateUserLogin, validateUserRegistration } from '../../middleware/ValidationMiddleware';
+import { isReservedAdminEmail } from '../../utils/adminAllowlist';
 import { registrationRateLimit, loginRateLimit } from '../../middleware/RateLimitMiddleware';
 import { asyncHandler } from '../../middleware/ErrorHandler';
 import bcrypt from 'bcryptjs';
@@ -74,6 +75,19 @@ router.post('/register',
     req.body.email = req.body.email.toLowerCase();
 
     const { email: normalizedEmail, username, password, firstName, lastName, phoneNumber, dateOfBirth, salt, plainFirstName } = req.body;
+
+    // Registering an address is enough to become its account here (there is no
+    // ownership check at signup), so an allowlisted address must never be claimable.
+    if (isReservedAdminEmail(normalizedEmail)) {
+      res.status(403).json({
+        success: false,
+        error: {
+          code: 'RESERVED_ADDRESS',
+          message: 'That address is reserved'
+        }
+      });
+      return;
+    }
 
     try {
       // Check if user already exists in database by email
