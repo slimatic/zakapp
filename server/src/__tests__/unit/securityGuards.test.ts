@@ -7,6 +7,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { Logger } from '../../utils/logger';
 import { PreciousMetalsApiClient } from '../../config/preciousMetalsApi';
 import { EmailService } from '../../services/EmailService';
+import { isReservedAdminEmail } from '../../utils/adminAllowlist';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -32,5 +33,20 @@ describe('security guards', () => {
     expect(escapeHtml(`<script>alert("x")</script>&'`)).toBe(
       '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&amp;&#039;'
     );
+  });
+
+  it('reserves every ADMIN_EMAILS address, case and whitespace aside', () => {
+    const previous = process.env.ADMIN_EMAILS;
+    process.env.ADMIN_EMAILS = ' Admin@Example.com , second@example.com ';
+    expect(isReservedAdminEmail('admin@example.com')).toBe(true);
+    expect(isReservedAdminEmail(' ADMIN@EXAMPLE.COM ')).toBe(true);
+    expect(isReservedAdminEmail('second@example.com')).toBe(true);
+    expect(isReservedAdminEmail('someone@example.com')).toBe(false);
+
+    process.env.ADMIN_EMAILS = '';
+    expect(isReservedAdminEmail('admin@example.com')).toBe(false);
+
+    if (previous === undefined) delete process.env.ADMIN_EMAILS;
+    else process.env.ADMIN_EMAILS = previous;
   });
 });

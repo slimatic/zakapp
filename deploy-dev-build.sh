@@ -184,6 +184,9 @@ collect_admin_emails() {
         read -p "Enter admin email addresses (comma-separated): " admin_emails
         
         if [ -z "$admin_emails" ]; then
+            if grep -q '^ADMIN_EMAILS=admin@example.com$' "$ENV_FILE"; then
+                sed -i 's|^ADMIN_EMAILS=admin@example.com$|ADMIN_EMAILS=|' "$ENV_FILE"
+            fi
             print_warning "No admin emails specified. You can add them later by editing the .env.dev file."
             return
         fi
