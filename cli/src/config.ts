@@ -30,7 +30,7 @@ export function loadConfig(): UserConfig | null {
     }
     const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
     return JSON.parse(data) as UserConfig;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
