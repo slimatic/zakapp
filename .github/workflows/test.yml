@@ -63,6 +63,11 @@ jobs:
     - name: Install CLI dependencies
       run: cd cli && npm ci
 
+    # The CLI was linted nowhere in CI, so a bare `eslint` bump (no flat config)
+    # merged green and main's lint only broke when someone ran it by hand.
+    - name: Lint CLI
+      run: cd cli && npm run lint
+
     - name: Run server tests (with coverage gate)
       run: cd server && npm run test:coverage
       env:
