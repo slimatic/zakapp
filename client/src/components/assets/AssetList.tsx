@@ -90,7 +90,7 @@ export const AssetList: React.FC = () => {
   const fxRatesQuery = useFxRates();
   const fxRates = fxRatesQuery?.data?.data?.rates as FxRates | undefined;
 
-  const { totalAssets, estimatedZakat } = useMemo(() => {
+  const { totalAssets, zakatableValue } = useMemo(() => {
     // Issue #310 (round 4): normalize mixed currencies before summing.
     const normalized = normalizeAssetsToCurrency(assets, userCurrency, fxRates);
     const total = normalized.reduce((sum, asset) => sum + (asset.value || 0), 0);
@@ -98,7 +98,7 @@ export const AssetList: React.FC = () => {
       const zVal = getAssetZakatableValue(asset, methodology);
       return sum + zVal;
     }, 0);
-    return { totalAssets: total, estimatedZakat: zakatable * 0.025 };
+    return { totalAssets: total, zakatableValue: zakatable };
   }, [assets, methodology, userCurrency, fxRates]);
 
   const visible = useMemo(() => {
@@ -137,8 +137,8 @@ export const AssetList: React.FC = () => {
             <Money value={totalAssets} currency={userCurrency} size="lg" className="mt-0.5" />
           </div>
           <div className="bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Estimated zakat</p>
-            <Money value={estimatedZakat} currency={userCurrency} size="lg" tone="success" className="mt-0.5" />
+            <p className="text-xs text-muted-foreground">Zakatable value</p>
+            <Money value={zakatableValue} currency={userCurrency} size="lg" className="mt-0.5" />
           </div>
           <div className="col-span-2 bg-card px-4 py-3 sm:col-span-1">
             <p className="text-xs text-muted-foreground">Assets</p>
