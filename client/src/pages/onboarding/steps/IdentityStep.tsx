@@ -12,7 +12,7 @@ import { getNisabStandard } from '../../../core/calculations/nisab';
 
 export const IdentityStep: React.FC = () => {
   const { t } = useTranslation('onboarding');
-    const { data, updateData, nextStep } = useOnboarding();
+    const { data, updateData, nextStep, prevStep } = useOnboarding();
     const selectedCurrency = data.settings?.currency || 'USD';
 
     // Always fetch Nisab prices in USD for consistent display during onboarding
@@ -175,13 +175,16 @@ export const IdentityStep: React.FC = () => {
                         }
                     ].map((option) => {
                         const threshold = (option.price || 0) * option.gramWeight;
+                        const selected = data.nisab.standard === option.id;
                         return (
-                            <div
+                            <button
                                 key={option.id}
+                                type="button"
                                 onClick={() => handleNisabChange(option.id as any)}
+                                aria-pressed={selected}
                                 className={`
                                 relative rounded-lg border p-4 cursor-pointer hover:border-secondary transition-all text-center flex flex-col justify-between h-full
-                                ${data.nisab.standard === option.id ? 'border-secondary ring-2 ring-secondary/25 bg-accent' : 'border-border'}
+                                ${selected ? 'border-secondary ring-2 ring-secondary/25 bg-accent' : 'border-border'}
                             `}
                             >
                                 <div>
@@ -194,16 +197,24 @@ export const IdentityStep: React.FC = () => {
                                     </span>
                                 </div>
                                 <span className="block text-xs text-muted-foreground mt-2 border-t border-border pt-2">{option.desc}</span>
-                            </div>
+                            </button>
                         );
                     })}
                 </div>
             </div>
 
-            <div className="flex justify-end pt-8">
+            <div className="flex items-center justify-between gap-3 pt-8">
                 <button
+                    type="button"
+                    onClick={prevStep}
+                    className="inline-flex min-h-[44px] items-center rounded-lg px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                    {t('nav.back')}
+                </button>
+                <button
+                    type="button"
                     onClick={nextStep}
-                    className="px-8 py-3 bg-secondary text-secondary-foreground rounded-xl font-semibold shadow-elev-2 hover:bg-secondary/90 transition-all transform hover:-translate-y-0.5"
+                    className="inline-flex min-h-[44px] items-center rounded-lg bg-secondary px-8 py-3 font-semibold text-secondary-foreground shadow-elev-2 transition-all hover:bg-secondary/90"
                 >
                     Continue
                 </button>

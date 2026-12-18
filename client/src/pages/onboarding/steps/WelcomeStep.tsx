@@ -44,6 +44,7 @@ export const WelcomeStep: React.FC = () => {
             </p>
 
             <button
+                type="button"
                 onClick={nextStep}
                 className="mt-6 px-12 py-4 bg-secondary text-secondary-foreground rounded-xl font-bold shadow-elev-2 hover:bg-secondary/90 transition-all transform hover:-translate-y-1"
             >

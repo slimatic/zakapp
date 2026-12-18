@@ -33,6 +33,7 @@ For developers rather than operators: [CONTRIBUTING.md](../CONTRIBUTING.md),
 - [user-guide/nisab-year-records.md](user-guide/nisab-year-records.md) — hawl, nisab, payments.
 - [user-guide/tracking.md](user-guide/tracking.md) — history, analytics, export.
 - [pwa-guide.md](pwa-guide.md) — install, offline behaviour, push and VAPID.
+- [android-app.md](android-app.md) — Android WebView shell: connect your own instance, TLS, build, limitations.
 - [CURRENCY-DISPLAY-RULE.md](CURRENCY-DISPLAY-RULE.md) — the one rule for formatting money.
 - [troubleshooting-faq.md](troubleshooting-faq.md) — runtime and operator breakage.
 - [../FAQs.md](../FAQs.md) — zakat and fiqh questions.

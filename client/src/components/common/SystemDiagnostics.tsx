@@ -96,7 +96,7 @@ export const SystemDiagnostics: React.FC = () => {
                 <Card>
                     <CardHeader>
                         <CardTitle>Server Connectivity</CardTitle>
-                        <CardDescription>Checking connection to the ZakApp Cloud.</CardDescription>
+                        <CardDescription>Checking connection to your ZakApp server.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">

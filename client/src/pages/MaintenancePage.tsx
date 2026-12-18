@@ -80,7 +80,7 @@ export const MaintenancePage: React.FC = () => {
                         <div className="glass-card p-4 text-center space-y-2">
                             <ShieldCheck className="h-8 w-8 mx-auto text-secondary" aria-hidden="true" />
                             <h3 className="font-semibold text-foreground">Your Data is Safe</h3>
-                            <p className="text-sm text-muted-foreground">Zero-knowledge encryption remains active</p>
+                            <p className="text-sm text-muted-foreground">Encryption on this device remains active</p>
                         </div>
 
                         <div className="glass-card p-4 text-center space-y-2">

@@ -17,7 +17,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { paymentAmountInBase } from '../utils/formatters';
 import { useAuth } from '../contexts/AuthContext';
 import { ErrorMessage } from '../components/ui/ErrorMessage';
@@ -29,14 +29,12 @@ import { useUserSettingsRepository } from '../hooks/useUserSettingsRepository';
 import { calculateZakat } from '../core/calculations/zakat';
 import { DashboardHero, HawlCard, QuickActions, AssetRow } from '../components/dashboard/DashboardTop';
 import { WealthSummaryCard } from '../components/dashboard/WealthSummaryCard';
-import { OnboardingGuide } from '../components/dashboard/OnboardingGuide';
 import { DashboardActionCards } from '../components/dashboard/DashboardActionCards';
 import { SkeletonCard } from '../components/common/SkeletonLoader';
 import { AssetsBreakdownChart } from '../components/dashboard/AssetsBreakdownChart';
 import { useNisabThreshold } from '../hooks/useNisabThreshold';
 import { useDisplayCurrency } from '../hooks/useDisplayCurrency';
 import type { Asset } from '../types';
-import { useBestAction } from '../hooks/useBestAction';
 import { GlossaryTerm } from '../components/common/GlossaryTerm';
 import { MigrationWizard } from '../components/migration/MigrationWizard';
 import { useMigration } from '../hooks/useMigration';
@@ -199,6 +197,61 @@ const EducationalModule: React.FC = () => {
 };
 
 /**
+ * First-run checklist shown on the dashboard when there is nothing recorded
+ * yet. It replaces both the auto-redirect to /onboarding and the "$0.00 due"
+ * hero: the next step is obvious and the guide stays optional.
+ */
+const SetupChecklist: React.FC = () => {
+  const { t } = useTranslation('dashboard');
+  const steps = [
+    { n: 1, title: t('setup.step1Title'), body: t('setup.step1Body') },
+    { n: 2, title: t('setup.step2Title'), body: t('setup.step2Body') },
+    { n: 3, title: t('setup.step3Title'), body: t('setup.step3Body') }
+  ];
+  return (
+    <section
+      className="rounded-lg border border-border bg-card p-5 shadow-elev-1"
+      aria-labelledby="setup-title"
+    >
+      <h2 id="setup-title" className="font-heading text-lg font-semibold text-secondary">
+        {t('setup.title')}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t('setup.body')}</p>
+      <ol className="mt-4 space-y-3">
+        {steps.map((step) => (
+          <li key={step.n} className="flex gap-3">
+            <span
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-secondary"
+              aria-hidden="true"
+            >
+              {step.n}
+            </span>
+            <div>
+              <p className="text-sm font-medium text-foreground">{step.title}</p>
+              <p className="text-sm text-muted-foreground">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <Link
+          to="/assets/new"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          {t('setup.cta')}
+        </Link>
+        <Link
+          to="/onboarding"
+          className="text-sm font-medium text-secondary underline-offset-2 hover:underline"
+        >
+          {t('setup.guide')}
+        </Link>
+      </div>
+    </section>
+  );
+};
+
+/**
  * Dashboard Component - Refactored as Central Hub
  * 
  * Features:
@@ -210,13 +263,12 @@ const EducationalModule: React.FC = () => {
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation('dashboard');
   const { user } = useAuth();
-  const navigate = useNavigate();
-  
+
   // Migration wizard state
   const { needsMigration } = useMigration();
   const [showMigration, setShowMigration] = useState(false);
 
-  // Local Data Repositories (RxDB) - moved before useEffect
+  // Local Data Repositories (RxDB)
   const { assets, isLoading: assetsLoading, error: assetsError } = useAssetRepository();
   const { activeRecord, isLoading: recordsLoading, error: recordsError } = useNisabRecordRepository();
   const { payments, isLoading: paymentsLoading } = usePaymentRepository();
@@ -225,84 +277,7 @@ export const Dashboard: React.FC = () => {
 
   const hasAssets = assets.length > 0;
   const hasActiveRecord = activeRecord !== null;
-  const hasPayments = payments.length > 0;
-
-  // Is the local database still loading its first pull?
-  //
-  // The redirect below reads "no assets" as "nothing set up". Before RxDB has
-  // finished its initial replication that is indistinguishable from an empty
-  // database: assets is [] and isLoading is true. Deciding during that window
-  // bounces a fully populated account to /onboarding on every cold load — and
-  // because the redirect unmounts the dashboard, the repositories that would
-  // have loaded the data are torn down, so the emptiness is self-confirming.
-  const reposLoading = assetsLoading || recordsLoading;
-
-  // Redirect to onboarding if setup is incomplete
-  useEffect(() => {
-    // Check if user explicitly skipped via local prefs (fallback for robust UX)
-    const localPrefs = user?.id ? localStorage.getItem(`zakapp_local_prefs_${user.id}`) : null;
-    let hasSkipped = false;
-    if (localPrefs) {
-      try {
-        const prefs = JSON.parse(localPrefs);
-        if (prefs.skipped) hasSkipped = true;
-      } catch (e) {
-        console.warn('Dashboard: Failed to parse local prefs', e);
-      }
-    }
-
-    // Only redirect if NOT complete AND NOT skipped AND NO ASSETS/RECORDS.
-    // (Legacy users or partially synced users might have assets but isSetupCompleted=false)
-    //
-    // Never decide while a repository is still loading: an unfinished initial
-    // pull looks exactly like an empty account, and redirecting on it tears the
-    // page down before the data can arrive.
-    if (reposLoading) return;
-
-    if (user && user.isSetupCompleted === false && !hasSkipped && !hasAssets && !hasActiveRecord) {
-      navigate('/onboarding');
-    }
-  }, [user, navigate, hasAssets, hasActiveRecord, reposLoading]);
-
-  // Calculate total wealth
-  const totalWealth = assets.reduce((sum: number, asset: Asset) => {
-    return sum + (asset.value || 0);
-  }, 0);
-
-  // Determine completed steps based on state
-  const completedSteps = useMemo(() => {
-    const steps: number[] = [];
-    if (hasAssets) steps.push(1);
-    // Logic: If user has significant assets, they should have a record.
-    if (hasActiveRecord) steps.push(2);
-    // Step 3 (Payments) is completed if a payment is recorded
-    if (hasPayments) steps.push(3);
-    return steps;
-  }, [hasAssets, hasActiveRecord, hasPayments]);
-
-  const isOnboardingComplete = completedSteps.includes(3);
-
-  // Use the new Smart Action hook
-  // Pass isOnboardingComplete to prevent premature "Maintenance" suggestions
-  const bestAction = useBestAction(
-    user,
-    assets,
-    activeRecord,
-    hasAssets,
-    hasActiveRecord,
-    totalWealth,
-    isOnboardingComplete
-  );
-
-  // Determine current onboarding step based on state
-  const currentStep = useMemo(() => {
-    if (!hasAssets) return 1;
-    if (!hasActiveRecord && totalWealth > 0) return 2;
-    // If Onboarding is "Complete", we default to 3 (Tracking Payments) 
-    // OR return to 1 if we want the "Keep Up Good Work" cycle. 
-    // Since OnboardingGuide handles `bestAction` overrides, setting 3 here is safe default.
-    return 3;
-  }, [hasAssets, hasActiveRecord, totalWealth]);
+  const isEmpty = !hasAssets && !hasActiveRecord;
 
   // Get Nisab threshold (use live value for consistency with other pages)
   const nisabBasis = (activeRecord?.nisabBasis || 'GOLD') as 'GOLD' | 'SILVER';
@@ -319,6 +294,7 @@ export const Dashboard: React.FC = () => {
     nisabPair,
     isLoading: nisabLoading,
     error: nisabError,
+    refetch: refetchNisab,
   } = useNisabThreshold(userCurrency, nisabBasis, display.nisabStandard);
 
   /* ── Hero figures: canonical calculation, never a guess ───────────────────
@@ -387,7 +363,9 @@ export const Dashboard: React.FC = () => {
     if (!activeRecord?.nisabBasis) return null;
     const raw = activeRecord.zakatAmount;
     if (raw === null || raw === undefined || raw === '') return null;
-    const n = toNum(raw);
+    // Do not route this through toNum(): it coerces junk to 0, which would
+    // become a confident "$0.00 due" instead of falling back to the engine.
+    const n = typeof raw === 'string' ? parseFloat(raw) : Number(raw);
     return Number.isFinite(n) ? n : null;
   }, [activeRecord]);
 
@@ -441,22 +419,32 @@ export const Dashboard: React.FC = () => {
   // Undefined until the threshold is known — the UI renders "nisab unknown"
   // rather than guessing a comparison against a fabricated 5,000.
   const nisabThreshold: number | null = nisabAmount ?? null;
-  // The chip must agree with the hero. It used to compare GROSS assets
-  // (including a car and a home the engine excludes) against nisab, so the page
-  // could say "Above nisab" next to "0.00 due". The engine already answers this.
+  // One source per year: when the active record carries its own figure, the
+  // hawl chip follows that obligation; otherwise it follows the live engine.
   const aboveNisab: boolean | null =
-    heroState !== 'ready' || !calculation ? null : calculation.isZakatObligatory;
+    heroState !== 'ready' || !calculation
+      ? null
+      : recordedZakat !== null
+        ? recordedZakat > 0
+        : calculation.isZakatObligatory;
+
+  const METHODOLOGY_KEY: Record<string, string> = {
+    STANDARD: 'methodology.standard',
+    HANAFI: 'methodology.hanafi',
+    SHAFII: 'methodology.shafii',
+    MALIKI: 'methodology.maliki',
+    HANBALI: 'methodology.hanbali'
+  };
+  const methodologyLabel = t(METHODOLOGY_KEY[methodology] || 'methodology.standard');
+  const nisabUnavailable = heroState === 'unavailable';
 
   // Loading state
-  if (assetsLoading || recordsLoading || paymentsLoading) {
+  if (assetsLoading || recordsLoading || paymentsLoading || liabilitiesLoading) {
     return (
-      <div className="space-y-6">
-        <div className="mb-6">
-          <div className="h-8 bg-muted rounded animate-pulse w-1/3 mb-2" />
-          <div className="h-4 bg-muted rounded animate-pulse w-1/2" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <SkeletonCard />
+      <div className="space-y-4 sm:space-y-6" aria-busy="true">
+        <div className="h-4 w-44 rounded bg-muted animate-pulse" />
+        <div className="h-12 w-56 rounded bg-muted animate-pulse" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <SkeletonCard />
           <SkeletonCard />
         </div>
@@ -484,6 +472,8 @@ export const Dashboard: React.FC = () => {
         zakatDue={zakatDue}
         currency={userCurrency}
         hijriYear={hijriYear}
+        methodology={methodologyLabel}
+        showFigure={!isEmpty}
       />
 
       {/* Migration Banner */}
@@ -505,106 +495,106 @@ export const Dashboard: React.FC = () => {
           </Button>
         </div>
       )}
-      
+
       {/* Migration Wizard Modal */}
-      <MigrationWizard 
-        open={showMigration} 
-        onClose={() => setShowMigration(false)} 
+      <MigrationWizard
+        open={showMigration}
+        onClose={() => setShowMigration(false)}
       />
 
-      {/* Dashboard Action Cards - Show when dashboard is empty or needs action */}
-      {/* Replaces OnboardingGuide for simple "Next Best Action" prompts */}
-      {/* Was `assets.reduce(...) * 0.025` — the same 2.5%-of-every-asset
-          fabrication the hero used, inlined into a render condition. It decided
-          whether to nudge the user to pay using an invented obligation, and
-          summed assets twice (line 486 and again at line 411). Now the nudge is
-          driven by the canonical figure; when it is unknown, we show the action
-          cards, because prompting the user to check is the safe direction. */}
-      {(!hasAssets ||
-        !hasActiveRecord ||
-        (activeRecord && paymentsTotal < (zakatDue ?? Number.POSITIVE_INFINITY))) ? (
-        <DashboardActionCards
-          assets={assets}
-          activeNisabRecord={activeRecord}
-          payments={payments}
-        />
+      {isEmpty ? (
+        <SetupChecklist />
       ) : (
-        <OnboardingGuide
-          currentStep={currentStep as 1 | 2 | 3}
-          completedSteps={completedSteps}
-          bestAction={bestAction || undefined}
-          isOnboardingComplete={isOnboardingComplete}
-        />
-      )}
-
-      {/* Hawl card - the moon arc is the signature component */}
-      {hasActiveRecord && activeRecord && (
-        <HawlCard
-          progress={hawl.progress}
-          daysElapsed={hawl.elapsed}
-          totalDays={HAWL_DAYS}
-          daysRemaining={hawl.remaining}
-          dueDate={hawl.dueDate}
-          aboveNisab={aboveNisab}
-        />
-      )}
-
-      {/* Quick actions */}
-      <QuickActions />
-
-      {/* Main Content Area */}
-      {hasAssets && (
-        <div className="space-y-6">
-
-          {/* Wealth and Breakdown Section */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-            <WealthSummaryCard
-              totalWealth={totalWealth}
-              nisabThreshold={nisabThreshold}
-              currency={userCurrency}
+        <>
+          {/* Hawl card - the moon arc is the signature component */}
+          {hasActiveRecord && activeRecord && (
+            <HawlCard
+              progress={hawl.progress}
+              daysElapsed={hawl.elapsed}
+              totalDays={HAWL_DAYS}
+              daysRemaining={hawl.remaining}
+              dueDate={hawl.dueDate}
+              aboveNisab={aboveNisab}
             />
+          )}
 
-            <div className="bg-card rounded-lg shadow-card p-6 border border-border">
-              <AssetsBreakdownChart
-                assets={assets}
-                currency={userCurrency}
-              />
-            </div>
-          </div>
+          {/* The single next step, driven by the canonical obligation state */}
+          <DashboardActionCards
+            hasAssets={hasAssets}
+            activeNisabRecord={activeRecord}
+            zakatDue={zakatDue}
+            paid={paymentsTotal}
+            nisabUnavailable={nisabUnavailable}
+            onRetryNisab={refetchNisab}
+          />
 
-          {/* Recent Assets Summary */}
-          <div className="bg-card rounded-lg shadow-card p-6 border border-border">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold text-secondary">{t('assets.yourAssets')}</h2>
-              <Link
-                to="/assets"
-                className="text-sm font-medium text-success hover:underline"
-              >
-                View All →
-              </Link>
-            </div>
+          {/* Quick actions: secondary destinations only */}
+          <QuickActions />
 
-            <div>
-              {assets.slice(0, 5).map((asset: Asset) => (
-                <AssetRow
-                  key={asset.id}
-                  name={asset.name}
-                  type={asset.type || 'other'}
-                  value={asset.value || 0}
-                  currency={asset.currency}
-                  detail={asset.type ? asset.type.replace(/_/g, ' ') : undefined}
-                  zakatable={asset.zakatEligible !== false}
-                />
-              ))}
+          {/* Main Content Area */}
+          {hasAssets && (
+            <div className="space-y-6">
 
-              {assets.length === 0 && (
-                <div className="text-center py-6 text-muted-foreground">
-                  No assets added yet.
+              {/* Wealth and Breakdown Section */}
+              <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+                {calculation ? (
+                  <WealthSummaryCard
+                    zakatableAssets={calculation.zakatableAssets}
+                    deductibleDebts={calculation.deductibleLiabilities}
+                    netZakatable={calculation.netWorth}
+                    nisabThreshold={nisabThreshold}
+                    nisabBasis={nisabBasis}
+                    nisabGrams={
+                      nisabBasis === 'GOLD'
+                        ? nisabStandard.goldGrams
+                        : nisabStandard.silverGrams
+                    }
+                    methodologyLabel={methodologyLabel}
+                    currency={userCurrency}
+                  />
+                ) : (
+                  <div className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground shadow-elev-1">
+                    {t('widget.nisabUnavailable')}
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-border bg-card p-5 shadow-elev-1 sm:p-6">
+                  <AssetsBreakdownChart
+                    assets={assets}
+                    currency={userCurrency}
+                  />
                 </div>
-              )}
+              </div>
+
+              {/* Recent Assets Summary */}
+              <div className="rounded-lg border border-border bg-card p-5 shadow-elev-1 sm:p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="font-heading text-lg font-semibold text-secondary">{t('assets.yourAssets')}</h2>
+                  <Link
+                    to="/assets"
+                    className="text-sm font-medium text-secondary hover:underline"
+                  >
+                    {t('viewAllAssets')}
+                  </Link>
+                </div>
+
+                <div>
+                  {assets.slice(0, 5).map((asset: Asset) => (
+                    <AssetRow
+                      key={asset.id}
+                      name={asset.name}
+                      type={asset.type || 'other'}
+                      value={asset.value || 0}
+                      currency={asset.currency}
+                      detail={asset.type ? asset.type.replace(/_/g, ' ') : undefined}
+                      zakatable={asset.zakatEligible !== false}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          )}
+        </>
       )}
 
       {/* Educational Module (Always visible at bottom) */}

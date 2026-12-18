@@ -75,7 +75,6 @@ const AssetDetails = lazy(() => import('./components/assets').then(m => ({ defau
 
 // Zakat calculation and history
 const ZakatCalculator = lazy(() => import('./components/zakat/ZakatCalculator').then(m => ({ default: m.ZakatCalculator })));
-// const History = lazy(() => import('./components/history/History').then(m => ({ default: m.History })));
 
 // Auth pages - lazy loaded as they're separate flows
 const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })));
@@ -243,20 +242,6 @@ function App() {
                       }
                     />
 
-                    {/* History route hidden pending future implementation */}
-                    {/* <Route
-                path="/history"
-                element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <Suspense fallback={<HistorySkeleton />}>
-                        <History />
-                      </Suspense>
-                    </Layout>
-                  </ProtectedRoute>
-                } 
-              /> */}
-
                     {/* Help - lazy loaded */}
                     <Route
                       path="/help"
@@ -281,15 +266,17 @@ function App() {
                       }
                     />
 
-                    {/* System Diagnostics */}
+                    {/* System Diagnostics - authenticated only; hidden from nav for non-admins */}
                     <Route
                       path="/diagnostics"
                       element={
-                        <Layout>
-                          <Suspense fallback={<PageLoadingFallback />}>
-                            <DiagnosticsPage />
-                          </Suspense>
-                        </Layout>
+                        <ProtectedRoute>
+                          <Layout>
+                            <Suspense fallback={<PageLoadingFallback />}>
+                              <DiagnosticsPage />
+                            </Suspense>
+                          </Layout>
+                        </ProtectedRoute>
                       }
                     />
 
@@ -386,19 +373,6 @@ function App() {
                       }
                     />
 
-                    <Route
-                      path="/payments/import-export"
-                      element={
-                        <ProtectedRoute>
-                          <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
-                              <PaymentImportExport />
-                            </Suspense>
-                          </Layout>
-                        </ProtectedRoute>
-                      }
-                    />
-
                     {/* Analytics Page */}
                     <Route
                       path="/analytics"
@@ -427,23 +401,23 @@ function App() {
                       }
                     />
 
-                    {/* Stress Test Seeder - Dev Only */}
+                    {/* Stress Test Seeder - admin only, dev tool */}
                     <Route
                       path="/seeder"
                       element={
-                        <ProtectedRoute>
+                        <AdminRoute>
                           <Layout>
                             <Suspense fallback={<PageLoadingFallback />}>
                               <SeederPage />
                             </Suspense>
                           </Layout>
-                        </ProtectedRoute>
+                        </AdminRoute>
                       }
                     />
 
                     {/* Privacy Policy - public, but inside the shell so it reads
                         as part of the app rather than a detached document.
-                        /help, /learn and /diagnostics are public + Layout too. */}
+                        /help and /learn are public + Layout; /diagnostics is authenticated. */}
                     <Route
                       path="/privacy-policy"
                       element={
