@@ -12,6 +12,7 @@ or an untested upgrade path. Data safety outranks the date.
 ## Released
 
 - `v1.3.3` — link fix, dead-code removal and documentation pass (2026-12-07)
+- `v1.3.4` — security hardening and repository hygiene (2026-12-19)
 - `v1.3.2` — rate limiting and static-analysis findings (2026-11-28)
 - `v1.3.1` — donation page stylesheet (2026-11-24)
 - `v1.3.0` — Jumada al-Akhirah 1448 (2026-11-19)
@@ -210,8 +211,6 @@ Unscheduled work, with the decision or evidence it is waiting on.
   token version for revocation.
 - **Rate limiting and IP trust** — verify the client IP behind the edge proxy;
   key login by IP and account; add lockout and prune the limiter map.
-- **Origin matching** — use parsed hostname equality rather than substring or
-  wildcard matching.
 - **Request limits** — default JSON to 1 MB; raise only on sync and import routes.
 - **Mixed-currency totals** — never show `0` for a non-empty portfolio; show
   per-currency subtotals and excluded rows, and block finalisation until rates are
