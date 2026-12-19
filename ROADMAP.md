@@ -210,8 +210,6 @@ Unscheduled work, with the decision or evidence it is waiting on.
   token version for revocation.
 - **Rate limiting and IP trust** — verify the client IP behind the edge proxy;
   key login by IP and account; add lockout and prune the limiter map.
-- **Origin matching** — use parsed hostname equality rather than substring or
-  wildcard matching.
 - **Request limits** — default JSON to 1 MB; raise only on sync and import routes.
 - **Mixed-currency totals** — never show `0` for a non-empty portfolio; show
   per-currency subtotals and excluded rows, and block finalisation until rates are
