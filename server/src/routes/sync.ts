@@ -21,7 +21,7 @@
  * Provides JWT tokens for authenticated users to sync with CouchDB.
  * Tokens contain user-specific roles for per-user database isolation.
  * 
- * @architect Security: Tokens expire in 1 hour, auto-refresh on client
+ * Security: Tokens expire in 1 hour, auto-refresh on client
  */
 
 import { Router, Request, Response } from 'express';

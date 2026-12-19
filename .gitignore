@@ -187,7 +187,6 @@ auth-test-results.json
 *.bak
 *.db.backup-*
 backups/*.db.backup-*
-docs/archive/specs/*/lighthouse-report.json
 
 # Internal working documents — hold operational detail (host paths, live counts).
 # Kept on disk, never committed. See docs/PUBLIC-PRIVATE-BOUNDARY.md.
@@ -221,3 +220,4 @@ accessibility-failures/
 # A package directory ignored as `node_modules/` does not cover a symlink of
 # that name; worktrees symlink dependencies in.
 node_modules
+server/prisma/:memory:

@@ -76,7 +76,7 @@ export function isAssetZakatable(asset: Asset, methodologyName: ZakatMethodology
     // `true` for every asset it created without asking, which overrode the
     // school for each one.
     //
-    // ponytail: pre-fix rows a user DID set by hand also lack the marker, so they
+    // pre-fix rows a user DID set by hand also lack the marker, so they
     // fall back to the methodology until AssetForm next writes them. The
     // distinction was never recorded, so there is nothing to backfill from.
     const manual = (asset as { isEligibilityManual?: boolean }).isEligibilityManual === true;
