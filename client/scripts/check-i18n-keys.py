@@ -237,6 +237,24 @@ def main():
     for p in untranslated():
         problems.append(p)
 
+    # Arabic parity: an en key with no ar counterpart silently renders English in RTL.
+    AR = SRC / "i18n" / "locales" / "ar"
+    def _keys(node, prefix=""):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                yield from _keys(v, f"{prefix}.{k}" if prefix else k)
+        else:
+            yield prefix, node
+    for ns in NAMESPACES:
+        en_keys = dict(_keys(BUNDLES[ns]))
+        ar_path = AR / f"{ns}.json"
+        ar_keys = dict(_keys(json.loads(ar_path.read_text()))) if ar_path.exists() else {}
+        for k in sorted(set(en_keys) - set(ar_keys)):
+            problems.append(f"ar/{ns}.json is missing '{k}'")
+        for k in sorted(set(ar_keys) & set(en_keys)):
+            if isinstance(ar_keys[k], str) and not ar_keys[k].strip():
+                problems.append(f"ar/{ns}.json has an empty value for '{k}'")
+
     # Unused keys are reported, not failed - they're dead weight, not a bug.
     used = {k for _, _, k, _ns in scan_t_calls()}
     unused = [f"{ns}.{k}" for ns, b in BUNDLES.items()

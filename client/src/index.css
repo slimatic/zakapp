@@ -65,8 +65,9 @@
     --popover: 0 0% 100%;
     --popover-foreground: 215 28% 17%;
 
-    /* primary = the rationed amber accent: CTA buttons, zakat-due figure, focus ring */
-    --primary: 26 90% 37%;
+    /* primary = warm burgundy (#6F2537): CTA buttons, zakat-due figure, focus ring.
+       Tuned from #660033 toward the cream/forest palette; warnings keep amber. */
+    --primary: 345 50% 29%;
     --primary-foreground: 0 0% 100%;
 
     /* secondary = the brand (deep forest): headings, card titles, active nav, logo */
@@ -85,7 +86,7 @@
 
     --border: 41 24% 87%;
     --input: 41 21% 80%;
-    --ring: 26 90% 37%;
+    --ring: 345 50% 29%;
 
     --radius: 0.875rem;
 
@@ -111,7 +112,7 @@
        Order matters: series 1 is the most common category and gets the
        strongest hue, later series get progressively lighter/muted. */
     --chart-1: 159 36% 27%;   /* forest  - the brand hue */
-    --chart-2: 26 74% 42%;    /* amber   - the accent hue */
+    --chart-2: 345 50% 31%;   /* burgundy - the accent hue */
     --chart-3: 152 22% 48%;   /* sage    */
     --chart-4: 33 45% 55%;    /* clay    */
     --chart-5: 173 24% 40%;   /* teal-green (not cyan) */
@@ -139,9 +140,10 @@
     --popover: 219 32% 14%;
     --popover-foreground: 216 38% 95%;
 
-    /* primary = manuscript gold: CTAs, due figure, focus ring */
-    --primary: 41 62% 56%;
-    --primary-foreground: 221 44% 10%;
+    /* primary = lifted burgundy for the navy surface: CTAs, due figure.
+       Gold stays the brand/secondary role (headings, active nav). */
+    --primary: 345 40% 48%;
+    --primary-foreground: 0 0% 100%;
 
     /* gold also takes the brand role in dark (sanctioned exception) */
     --secondary: 41 62% 56%;
@@ -158,11 +160,11 @@
 
     --border: 219 25% 22%;
     --input: 219 23% 29%;
-    --ring: 41 62% 56%;
+    --ring: 345 42% 55%;
 
     /* ── v1.0 semantic layer (Qamar) ── */
     --surface-2: 221 39% 11%;
-    --border-strong: 219 23% 29%;
+    --border-strong: 217 18% 45%;
     --success: 151 69% 58%;
     --success-foreground: 221 44% 10%;
     --success-soft: 146 45% 13%;
@@ -176,7 +178,7 @@
        navy surface. Same hue order as light so a series does not change
        identity between themes. */
     --chart-1: 41 62% 56%;    /* gold    */
-    --chart-2: 159 30% 52%;   /* green   */
+    --chart-2: 345 40% 52%;   /* burgundy-rose */
     --chart-3: 43 45% 66%;    /* pale gold */
     --chart-4: 173 30% 52%;   /* teal-green */
     --chart-5: 33 50% 60%;    /* clay    */
@@ -191,205 +193,16 @@
   }
 }
 
-/* ── Dark-mode retrofit for hardcoded light utilities ─────────────────────────
-   The app predates dark mode and uses raw slate/white utilities in ~415 places.
-   Rather than touching every component (regression risk), these overrides make
-   the common ones adapt when .dark is on the root. Semantic tokens
-   (bg-card, text-muted-foreground, etc.) remain the preferred going-forward API. */
+/* Dark-mode UA defaults: selects and inputs without an explicit bg class
+   render as mid-gray browser chrome in dark mode. */
 .dark {
   color-scheme: dark;
 }
-/* UA-default form controls in dark mode: selects without an explicit bg class
-   render as mid-gray Chrome chrome. Element-selector rule only affects
-   controls with no bg utility (class rules win on specificity). */
 .dark select:not([class*="bg-"]) { background-color: hsl(var(--card)); }
 .dark input:not([class*="bg-"]):not([type="checkbox"]):not([type="radio"]) { background-color: hsl(var(--card)); }
 .dark input[type="date"], .dark input[type="datetime-local"], .dark input[type="time"], .dark input[type="month"] {
   color-scheme: dark;
 }
-.dark body {
-  background-color: hsl(222 47% 7%);
-  color: hsl(210 40% 96%);
-}
-.dark .bg-white { background-color: hsl(var(--card)); }
-.dark .bg-slate-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-slate-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-slate-200 { background-color: hsl(217 27% 22%); }
-.dark .text-slate-900 { color: hsl(210 40% 96%); }
-.dark .text-slate-800 { color: hsl(214 32% 91%); }
-.dark .text-slate-700 { color: hsl(215 25% 83%); }
-.dark .text-slate-600 { color: hsl(215 20% 74%); }
-.dark .text-slate-500 { color: hsl(215 20% 65%); }
-.dark .text-slate-400 { color: hsl(215 16% 55%); }
-.dark .border-slate-200 { border-color: hsl(var(--border)); }
-.dark .border-slate-100 { border-color: hsl(217 27% 18%); }
-.dark .border-slate-300 { border-color: hsl(217 27% 28%); }
-/* v1.0: glass + btn-secondary dark overrides RETIRED (glass -> solid surfaces,
-   btn-secondary -> neutral card). The @layer components rules now own both themes. */
-
-/* ── Gray retrofit (Muharram 1448 audit, dark-mode pilot) ────────────────────
-   The audit found 2,770 gray-* utility usages and ZERO .dark overrides for
-   them — gray-based components rendered dark-on-dark / light-on-light in dark
-   mode. Mirrors the slate retrofit above; the 8 components that already use
-   their own dark:gray variants keep working because these un-layered rules
-   apply visually-correct dark values at the same cascade position.
-   Mapping: gray-N (light) → navy-teal family equivalents of the slate rules. */
-
-/* Backgrounds */
-.dark .bg-gray-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-gray-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-gray-200 { background-color: hsl(217 27% 22%); }
-.dark .bg-gray-300 { background-color: hsl(217 27% 26%); }
-.dark .bg-gray-400 { background-color: #5c6f8a; }
-.dark .bg-gray-500 { background-color: #7588a3; }
-/* Opacity-variant surfaces (bg-slate-50/60 etc.) — same dark mapping */
-.dark .bg-slate-50\/60, .dark .bg-slate-50\/50 { background-color: hsl(217 33% 14% / 0.55); }
-.dark .bg-gray-50\/50 { background-color: hsl(217 33% 14% / 0.55); }
-.dark .border-gray-100\/50 { border-color: hsl(217 27% 18% / 0.5); }
-.dark .bg-gray-600 { background-color: hsl(215 25% 40%); }
-.dark .bg-gray-700 { background-color: hsl(217 27% 26%); }
-.dark .bg-gray-800 { background-color: hsl(217 30% 20%); }
-.dark .bg-gray-900 { background-color: hsl(222 30% 14%); }
-
-/* Text */
-.dark .text-gray-900 { color: hsl(210 40% 96%); }
-.dark .text-gray-800 { color: hsl(214 32% 91%); }
-.dark .text-gray-700 { color: hsl(215 25% 83%); }
-.dark .text-gray-600 { color: hsl(215 20% 74%); }
-.dark .text-gray-500 { color: hsl(215 20% 65%); }
-.dark .text-gray-400 { color: hsl(215 16% 55%); }
-.dark .text-gray-300 { color: hsl(215 16% 45%); }
-.dark .text-gray-200 { color: hsl(215 16% 35%); }
-.dark .text-gray-100 { color: hsl(215 16% 28%); }
-/* text-gray-100/200 pair with DARK backgrounds in light mode (tooltips,
-   dark chips) — keep them light in dark mode instead of dimming them */
-.dark .text-gray-100,
-.dark .text-gray-200 { color: hsl(210 40% 96%); }
-
-/* Borders */
-.dark .border-gray-50 { border-color: hsl(217 27% 18%); }
-.dark .border-gray-100 { border-color: hsl(217 27% 18%); }
-.dark .border-gray-200 { border-color: hsl(var(--border)); }
-.dark .border-gray-300 { border-color: hsl(217 27% 28%); }
-.dark .border-gray-400 { border-color: hsl(215 16% 35%); }
-.dark .border-gray-600 { border-color: hsl(215 20% 40%); }
-.dark .border-gray-700 { border-color: hsl(215 25% 45%); }
-
-/* Dividers */
-.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(217 27% 18%); }
-.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(217 27% 22%); }
-.dark .divide-gray-700 > :not([hidden]) ~ :not([hidden]) { border-color: hsl(215 25% 35%); }
-
-/* Hover states (same un-layered position, :hover-specific) */
-.dark .hover\:bg-gray-50:hover { background-color: hsl(217 33% 14%); }
-.dark .hover\:bg-gray-100:hover { background-color: hsl(217 33% 17%); }
-.dark .hover\:bg-gray-200:hover { background-color: hsl(217 27% 22%); }
-.dark .hover\:bg-gray-300:hover { background-color: hsl(217 27% 26%); }
-.dark .hover\:bg-gray-600:hover { background-color: hsl(215 25% 45%); }
-.dark .hover\:bg-gray-700:hover { background-color: hsl(217 27% 30%); }
-.dark .hover\:bg-gray-800:hover { background-color: hsl(217 30% 24%); }
-.dark .hover\:text-gray-900:hover { color: hsl(210 40% 96%); }
-.dark .hover\:text-gray-800:hover { color: hsl(214 32% 91%); }
-.dark .hover\:text-gray-700:hover { color: hsl(215 25% 83%); }
-.dark .hover\:text-gray-600:hover { color: hsl(215 20% 74%); }
-.dark .hover\:text-gray-500:hover { color: hsl(215 20% 65%); }
-.dark .hover\:text-gray-400:hover { color: hsl(215 16% 55%); }
-.dark .hover\:text-gray-300:hover { color: hsl(215 16% 45%); }
-.dark .hover\:text-gray-200:hover { color: hsl(215 16% 35%); }
-.dark .hover\:border-gray-300:hover { border-color: hsl(217 27% 28%); }
-.dark .hover\:border-gray-400:hover { border-color: hsl(215 16% 35%); }
-
-/* ── Retrofit gaps closed (#426, follow-up to the #360 sweep) ─────────────────
-   The gray retrofit maps bg-/text-/border-/divide-/hover- gray utilities. Three
-   families are none of those and were missed, so they kept light-mode values on
-   dark surfaces:
-     · gradient stops  — Skeleton.tsx pulses from-gray-200 via-gray-300 to-gray-200,
-                         so every loading state flashed light gray (from-/via-/to-
-                         for pastels already had rules further down; gray did not)
-     · ring-gray-*     — focus/selection rings rendered invisible on dark
-     · border-gray-500 — the border ramp covers 50,100,200,300,400,600,700 and
-                         skips 500
-   Values mirror the existing ramp so these sit correctly beside their neighbours. */
-.dark .from-gray-200 { --tw-gradient-from: hsl(217 27% 22%) var(--tw-gradient-from-position); }
-.dark .via-gray-300 { --tw-gradient-via: hsl(217 27% 26%) var(--tw-gradient-via-position); }
-.dark .to-gray-200 { --tw-gradient-to: hsl(217 27% 22%) var(--tw-gradient-to-position); }
-.dark .border-gray-500 { border-color: hsl(215 18% 37%); }
-.dark .ring-gray-200 { --tw-ring-color: hsl(217 27% 22%); }
-.dark .ring-gray-300 { --tw-ring-color: hsl(217 27% 28%); }
-.dark .ring-gray-500 { --tw-ring-color: hsl(215 20% 40%); }
-
-/* ── Tinted pastel surfaces retrofit (#360 visual sweep) ──────────────────────
-   Action/status cards use bg-{hue}-50/100/200 with text-{hue}-800/900. On dark
-   those pastels stayed near-white while the built-in heading darkener flips
-   headings to slate-100 → light-on-light. Map pastel backgrounds to the navy
-   surface ramp and tinted text/borders to readable dark-mode equivalents,
-   preserving the semantic hue on text. */
-.dark .bg-blue-50, .dark .bg-sky-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-amber-50, .dark .bg-orange-50, .dark .bg-yellow-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-red-50, .dark .bg-rose-50, .dark .bg-pink-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-green-50, .dark .bg-emerald-50, .dark .bg-teal-50, .dark .bg-cyan-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-indigo-50, .dark .bg-purple-50, .dark .bg-violet-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-primary-50, .dark .bg-secondary-50 { background-color: hsl(217 33% 14%); }
-.dark .bg-blue-100, .dark .bg-sky-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-amber-100, .dark .bg-orange-100, .dark .bg-yellow-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-red-100, .dark .bg-rose-100, .dark .bg-pink-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-green-100, .dark .bg-emerald-100, .dark .bg-teal-100, .dark .bg-cyan-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-indigo-100, .dark .bg-purple-100, .dark .bg-violet-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-primary-100, .dark .bg-secondary-100 { background-color: hsl(217 33% 17%); }
-.dark .bg-blue-200 { background-color: hsl(217 33% 20%); }
-.dark .bg-green-200, .dark .bg-emerald-200 { background-color: hsl(217 33% 20%); }
-.dark .bg-amber-200, .dark .bg-yellow-200 { background-color: hsl(217 33% 20%); }
-.dark .bg-red-200 { background-color: hsl(217 33% 20%); }
-
-/* Tinted text — keep the hue, brighten for navy surfaces */
-.dark .text-blue-800 { color: hsl(213 94% 73%); }
-.dark .text-blue-900 { color: hsl(213 94% 78%); }
-.dark .text-green-800 { color: hsl(142 69% 58%); }
-.dark .text-green-900 { color: hsl(142 69% 66%); }
-.dark .text-emerald-800 { color: hsl(160 84% 50%); }
-.dark .text-emerald-900 { color: hsl(160 84% 60%); }
-.dark .text-amber-800 { color: hsl(38 92% 60%); }
-.dark .text-amber-900 { color: hsl(38 92% 68%); }
-.dark .text-yellow-800 { color: hsl(48 96% 62%); }
-.dark .text-yellow-900 { color: hsl(48 96% 70%); }
-.dark .text-orange-800 { color: hsl(21 90% 62%); }
-.dark .text-orange-900 { color: hsl(21 90% 70%); }
-.dark .text-red-800 { color: hsl(0 84% 70%); }
-.dark .text-red-900 { color: hsl(0 84% 76%); }
-.dark .text-purple-800 { color: hsl(271 81% 70%); }
-.dark .text-purple-900 { color: hsl(271 81% 78%); }
-.dark .text-indigo-800 { color: hsl(244 75% 72%); }
-.dark .text-indigo-900 { color: hsl(244 75% 80%); }
-.dark .text-teal-700 { color: hsl(173 80% 55%); }
-.dark .text-secondary-900 { color: hsl(45 93% 60%); }
-.dark .text-primary-900 { color: hsl(172 66% 60%); }
-
-/* Tinted borders + hover borders */
-.dark .border-blue-200, .dark .border-blue-300 { border-color: hsl(217 27% 26%); }
-.dark .border-green-200, .dark .border-green-300, .dark .border-emerald-100, .dark .border-emerald-500\/30 { border-color: hsl(217 27% 26%); }
-.dark .border-amber-200, .dark .border-yellow-200 { border-color: hsl(217 27% 26%); }
-.dark .border-red-200, .dark .border-red-300 { border-color: hsl(217 27% 26%); }
-.dark .border-orange-200 { border-color: hsl(217 27% 26%); }
-.dark .border-purple-200, .dark .border-indigo-200 { border-color: hsl(217 27% 26%); }
-.dark .border-secondary-200 { border-color: hsl(217 27% 26%); }
-
-/* Gradient endpoints used by banner/status cards */
-.dark .from-blue-50 { --tw-gradient-from: hsl(217 33% 14%) var(--tw-gradient-from-position); }
-.dark .to-blue-50 { --tw-gradient-to: hsl(217 33% 14%) var(--tw-gradient-to-position); }
-.dark .from-green-50, .dark .from-emerald-50, .dark .from-teal-50, .dark .from-primary-50 { --tw-gradient-from: hsl(217 33% 14%) var(--tw-gradient-from-position); }
-.dark .to-green-50, .dark .to-emerald-50, .dark .to-cyan-50, .dark .to-teal-50 { --tw-gradient-to: hsl(217 33% 14%) var(--tw-gradient-to-position); }
-.dark .from-red-50 { --tw-gradient-from: hsl(217 33% 14%) var(--tw-gradient-from-position); }
-.dark .to-red-50 { --tw-gradient-to: hsl(217 33% 14%) var(--tw-gradient-to-position); }
-.dark .from-amber-50, .dark .from-yellow-50 { --tw-gradient-from: hsl(217 33% 14%) var(--tw-gradient-from-position); }
-.dark .from-indigo-50 { --tw-gradient-from: hsl(217 33% 14%) var(--tw-gradient-from-position); }
-.dark .to-indigo-50 { --tw-gradient-to: hsl(217 33% 14%) var(--tw-gradient-to-position); }
-
-/* Tinted icon chips (p-3 bg-*-100 blocks inside cards) */
-.dark .bg-green-100.text-green-600, .dark .bg-emerald-100.text-emerald-600 { background-color: hsl(172 66% 16%); color: hsl(172 66% 55%); }
-.dark .bg-blue-100.text-blue-600 { background-color: hsl(217 66% 18%); color: hsl(213 94% 68%); }
-.dark .bg-amber-100.text-amber-600, .dark .bg-yellow-100.text-yellow-600 { background-color: hsl(38 66% 18%); color: hsl(38 92% 62%); }
-.dark .bg-red-100.text-red-600 { background-color: hsl(0 60% 20%); color: hsl(0 84% 68%); }
-
 @layer components {
 
   /* v1.0: glass retired -> solid card surfaces (DESIGN.md 7.1). Class names kept
@@ -407,13 +220,10 @@
     @apply bg-primary text-primary-foreground hover:bg-warn-strong active:scale-[.98] transition-all duration-200 shadow-elev-2 font-medium tracking-wide rounded-md px-4 py-2;
   }
 
-  .btn-secondary {
-    @apply bg-card text-foreground border border-border-strong hover:bg-muted active:scale-[.98] transition-all duration-200 shadow-elev-1 rounded-md px-4 py-2;
-  }
+}
 
-  .btn-tonal {
-    @apply bg-accent text-accent-foreground hover:bg-muted active:scale-[.98] transition-all duration-200 font-medium rounded-md px-4 py-2;
-  }
+html[lang="ar"] body {
+  font-family: 'Amiri', 'Inter', system-ui, sans-serif;
 }
 
 body {

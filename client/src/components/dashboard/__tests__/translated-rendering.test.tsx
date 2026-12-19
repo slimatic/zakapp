@@ -45,7 +45,7 @@ const RAW_KEY = /\b(dashboard|common|onboarding|widget|charts|actions|guide|reco
 const renderCards = () =>
   render(
     <MemoryRouter>
-      <DashboardActionCards assets={[]} activeNisabRecord={null} payments={[]} />
+      <DashboardActionCards hasAssets={false} activeNisabRecord={null} zakatDue={null} paid={0} />
     </MemoryRouter>
   );
 

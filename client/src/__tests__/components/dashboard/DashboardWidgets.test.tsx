@@ -67,15 +67,24 @@ describe('Dashboard widgets', () => {
   });
 
   describe('WealthSummaryCard', () => {
-    it('indicates whether wealth is above or below Nisab', () => {
-      const { rerender } = render(
-        <WealthSummaryCard totalWealth={12000} nisabThreshold={5000} />
+    it('shows the canonical zakatable, deductible and net figures without its own verdict', () => {
+      render(
+        <WealthSummaryCard
+          zakatableAssets={12000}
+          deductibleDebts={1000}
+          netZakatable={11000}
+          nisabThreshold={5000}
+          nisabBasis="GOLD"
+          nisabGrams={87.48}
+          methodologyLabel="Standard"
+        />
       );
 
-      expect(screen.getByText(/above nisab/i)).toBeInTheDocument();
-
-      rerender(<WealthSummaryCard totalWealth={2000} nisabThreshold={5000} />);
-      expect(screen.getByText(/below nisab/i)).toBeInTheDocument();
+      expect(screen.getByText(/Zakatable assets/)).toBeInTheDocument();
+      expect(screen.getByText(/Deductible debts/)).toBeInTheDocument();
+      expect(screen.getByText(/Net zakatable/)).toBeInTheDocument();
+      expect(screen.queryByText(/above nisab/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/below nisab/i)).not.toBeInTheDocument();
     });
   });
 

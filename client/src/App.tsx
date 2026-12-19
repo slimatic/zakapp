@@ -16,7 +16,7 @@
  */
 
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { PrivacyProvider } from './contexts/PrivacyContext';
 import { QueryProvider } from './services/queryClient';
@@ -75,7 +75,6 @@ const AssetDetails = lazy(() => import('./components/assets').then(m => ({ defau
 
 // Zakat calculation and history
 const ZakatCalculator = lazy(() => import('./components/zakat/ZakatCalculator').then(m => ({ default: m.ZakatCalculator })));
-// const History = lazy(() => import('./components/history/History').then(m => ({ default: m.History })));
 
 // Auth pages - lazy loaded as they're separate flows
 const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })));
@@ -108,6 +107,23 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m 
 function SyncManager() {
   useSyncManager();
   return null; // This component only manages side effects
+}
+
+
+/**
+ * Route-level Suspense keyed by pathname. React Router v7 wraps navigations in
+ * startTransition, so a reused Suspense boundary keeps the previous page on
+ * screen until the lazy chunk resolves (observed: navigation looked stuck on
+ * Dashboard even after the chunk loaded). A fresh boundary per path commits the
+ * loading state at once.
+ */
+function PageSuspense({ fallback, children }: { fallback: React.ReactNode; children: React.ReactNode }) {
+  const location = useLocation();
+  return (
+    <Suspense key={location.pathname} fallback={fallback}>
+      {children}
+    </Suspense>
+  );
 }
 
 function App() {
@@ -159,9 +175,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<DashboardSkeleton />}>
+                            <PageSuspense fallback={<DashboardSkeleton />}>
                               <Dashboard />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -173,9 +189,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<AssetListSkeleton />}>
+                            <PageSuspense fallback={<AssetListSkeleton />}>
                               <AssetList />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -185,9 +201,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <AssetFormPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -197,9 +213,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <AssetImportExport />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -209,9 +225,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <AssetDetails />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -221,9 +237,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <AssetEditPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -235,36 +251,22 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <ZakatCalculator />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
                     />
-
-                    {/* History route hidden pending future implementation */}
-                    {/* <Route
-                path="/history"
-                element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <Suspense fallback={<HistorySkeleton />}>
-                        <History />
-                      </Suspense>
-                    </Layout>
-                  </ProtectedRoute>
-                } 
-              /> */}
 
                     {/* Help - lazy loaded */}
                     <Route
                       path="/help"
                       element={
                         <Layout>
-                          <Suspense fallback={<PageLoadingFallback />}>
+                          <PageSuspense fallback={<PageLoadingFallback />}>
                             <GettingStarted />
-                          </Suspense>
+                          </PageSuspense>
                         </Layout>
                       }
                     />
@@ -274,22 +276,24 @@ function App() {
                       path="/learn"
                       element={
                         <Layout>
-                          <Suspense fallback={<PageLoadingFallback />}>
+                          <PageSuspense fallback={<PageLoadingFallback />}>
                             <KnowledgeHub />
-                          </Suspense>
+                          </PageSuspense>
                         </Layout>
                       }
                     />
 
-                    {/* System Diagnostics */}
+                    {/* System Diagnostics - authenticated only; hidden from nav for non-admins */}
                     <Route
                       path="/diagnostics"
                       element={
-                        <Layout>
-                          <Suspense fallback={<PageLoadingFallback />}>
-                            <DiagnosticsPage />
-                          </Suspense>
-                        </Layout>
+                        <ProtectedRoute>
+                          <Layout>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
+                              <DiagnosticsPage />
+                            </PageSuspense>
+                          </Layout>
+                        </ProtectedRoute>
                       }
                     />
 
@@ -305,9 +309,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<ProfileSkeleton />}>
+                            <PageSuspense fallback={<ProfileSkeleton />}>
                               <SettingsPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -319,9 +323,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<HistorySkeleton />}>
+                            <PageSuspense fallback={<HistorySkeleton />}>
                               <NisabYearRecordsPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -337,9 +341,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<HistorySkeleton />}>
+                            <PageSuspense fallback={<HistorySkeleton />}>
                               <NisabYearRecordsPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -351,9 +355,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<HistorySkeleton />}>
+                            <PageSuspense fallback={<HistorySkeleton />}>
                               <PaymentsPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -365,9 +369,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<AssetListSkeleton />}>
+                            <PageSuspense fallback={<AssetListSkeleton />}>
                               <LiabilitiesPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -378,22 +382,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <PaymentImportExport />
-                            </Suspense>
-                          </Layout>
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route
-                      path="/payments/import-export"
-                      element={
-                        <ProtectedRoute>
-                          <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
-                              <PaymentImportExport />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -405,9 +396,9 @@ function App() {
                       element={
                         <ProtectedRoute>
                           <Layout>
-                            <Suspense fallback={<HistorySkeleton />}>
+                            <PageSuspense fallback={<HistorySkeleton />}>
                               <AnalyticsPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </ProtectedRoute>
                       }
@@ -419,39 +410,39 @@ function App() {
                       element={
                         <AdminRoute>
                           <Layout>
-                            <Suspense fallback={<DashboardSkeleton />}>
+                            <PageSuspense fallback={<DashboardSkeleton />}>
                               <AdminDashboard />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
                         </AdminRoute>
                       }
                     />
 
-                    {/* Stress Test Seeder - Dev Only */}
+                    {/* Stress Test Seeder - admin only, dev tool */}
                     <Route
                       path="/seeder"
                       element={
-                        <ProtectedRoute>
+                        <AdminRoute>
                           <Layout>
-                            <Suspense fallback={<PageLoadingFallback />}>
+                            <PageSuspense fallback={<PageLoadingFallback />}>
                               <SeederPage />
-                            </Suspense>
+                            </PageSuspense>
                           </Layout>
-                        </ProtectedRoute>
+                        </AdminRoute>
                       }
                     />
 
                     {/* Privacy Policy - public, but inside the shell so it reads
                         as part of the app rather than a detached document.
-                        /help, /learn and /diagnostics are public + Layout too. */}
+                        /help and /learn are public + Layout; /diagnostics is authenticated. */}
                     <Route
                       path="/privacy-policy"
                       element={
-                        <Suspense fallback={<PageLoadingFallback />}>
+                        <PageSuspense fallback={<PageLoadingFallback />}>
                           <Layout>
                             <PrivacyPolicyPage />
                           </Layout>
-                        </Suspense>
+                        </PageSuspense>
                       }
                     />
 
@@ -466,9 +457,9 @@ function App() {
                       path="*"
                       element={
                         <Layout>
-                          <Suspense fallback={<PageLoadingFallback />}>
+                          <PageSuspense fallback={<PageLoadingFallback />}>
                             <NotFoundPage />
-                          </Suspense>
+                          </PageSuspense>
                         </Layout>
                       }
                     />

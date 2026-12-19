@@ -65,7 +65,7 @@ export function MigrationWizard({ open, onClose }: MigrationWizardProps) {
           </div>
           
           <p className="text-foreground/80">
-            We've enhanced ZakApp's encryption! <strong className="font-semibold">{status?.serverPayments || 0}</strong> of your payments can be upgraded to zero-knowledge encryption.
+            We've enhanced ZakApp's encryption! <strong className="font-semibold">{status?.serverPayments || 0}</strong> of your payments can be upgraded to the encrypted format.
           </p>
           
           <div className="bg-success-soft p-4 rounded-lg border border-success/30">
@@ -76,7 +76,7 @@ export function MigrationWizard({ open, onClose }: MigrationWizardProps) {
               Benefits:
             </p>
             <ul className="list-disc list-inside text-sm text-success space-y-1">
-              <li>Server cannot read your payment data</li>
+              <li>The server stores ciphertext, not readable payment values</li>
               <li>Maximum privacy protection</li>
               <li>Your data encrypted with your password</li>
             </ul>
@@ -222,7 +222,7 @@ export function MigrationWizard({ open, onClose }: MigrationWizardProps) {
             </div>
             <h2 className="text-2xl font-bold text-foreground mb-2">Upgrade Complete!</h2>
             <p className="text-foreground/80">
-              All your payment data is now protected with zero-knowledge encryption.
+              All your payment data is now stored encrypted.
             </p>
           </div>
           
@@ -246,7 +246,7 @@ export function MigrationWizard({ open, onClose }: MigrationWizardProps) {
             <svg className="w-5 h-5 text-success" fill="currentColor" viewBox="0 0 20 20">
               <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
             </svg>
-            <span className="text-sm font-semibold text-success">Zero-Knowledge Encrypted</span>
+            <span className="text-sm font-semibold text-success">Encrypted</span>
           </div>
           
           <Button onClick={handleClose} className="w-full" size="lg">

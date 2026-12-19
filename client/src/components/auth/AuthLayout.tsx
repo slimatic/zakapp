@@ -26,6 +26,7 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { ThemeToggle } from '../layout/ThemeToggle';
 
@@ -67,7 +68,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         <ThemeToggle />
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
+      <main id="main-content" className="flex-1 flex items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-[420px]">
           <div className="mb-7 text-center">
             <h1 className="font-heading font-semibold text-3xl tracking-tight text-foreground">
@@ -89,10 +90,10 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
       </main>
 
       <footer className="px-5 py-5 text-center">
-        <p className="text-xs text-muted-foreground">
-          <span aria-hidden="true">🔒</span> {t('auth.encryptedOnDevice')}
+        <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('auth.encryptedOnDevice')}
         </p>
-        <p className="mt-1.5 text-[11px] text-muted-foreground/70">
+        <p className="mt-1.5 text-xs text-muted-foreground">
           {t('footer.collaboration')}{' '}
           <a
             href="https://rstlabs.io"

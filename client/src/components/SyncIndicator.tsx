@@ -15,92 +15,70 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-import toast from 'react-hot-toast';
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { syncService } from '../services/SyncService';
 import { CheckCircle, RefreshCcw, AlertCircle } from 'lucide-react';
 
+/**
+ * Quiet, honest sync state: nothing until sync has started, "Saving" while it
+ * runs, "Saved" when it settles, and a link to Diagnostics on error. No
+ * internal collection names and no server-version probe in the header.
+ */
 export const SyncIndicator: React.FC = () => {
-    const [status, setStatus] = useState<{ active: boolean; pending: string[]; errors: any[]; lastSync: Date | null; userId: string | null }>({
-        active: false,
-        pending: [],
-        errors: [],
-        lastSync: null,
-        userId: null
-    });
+  const { t } = useTranslation('common');
+  const [status, setStatus] = useState<{ active: boolean; errors: unknown[]; userId: string | null }>({
+    active: false,
+    errors: [],
+    userId: null
+  });
 
-    useEffect(() => {
-        const sub = syncService.syncStatus$.subscribe(setStatus);
-        return () => sub.unsubscribe();
-    }, []);
+  useEffect(() => {
+    const sub = syncService.syncStatus$.subscribe(setStatus);
+    return () => sub.unsubscribe();
+  }, []);
 
-    if (status.errors.length > 0) {
-        return (
-            <div className="flex items-center gap-2 text-danger text-sm px-3 py-1 bg-danger-soft rounded-full" title="Sync Error">
-                <AlertCircle className="w-4 h-4" />
-                <span className="hidden sm:inline">Sync Error</span>
-            </div>
-        );
-    }
+  // Before a user's sync has ever started there is nothing truthful to say.
+  if (!status.userId) return null;
 
-    const runDiagnostic = async () => {
-        const config = (window as any).APP_CONFIG;
-        const url = config?.COUCHDB_URL || 'http://localhost:5984';
-        try {
-            const start = Date.now();
-            // Ping the CouchDB root instead of /_all_dbs
-            const res = await fetch(url + '/');
-            const ms = Date.now() - start;
-            if (res.ok) {
-                const info = await res.json();
-                toast.success(`Connected in ${ms}ms - CouchDB ${info.version}`);
-            } else {
-                toast.error(`CouchDB returned ${res.status}. Some endpoints are admin-only.`);
-            }
-        } catch (err: any) {
-            toast.error(`Cannot reach CouchDB at ${url}: ${err.message}`);
-        }
-    };
-
-    if (status.active) {
-        return (
-            <button
-                onClick={runDiagnostic}
-                className="flex items-center gap-2 text-secondary text-sm px-3 py-1 bg-accent rounded-full animate-pulse group relative cursor-help hover:bg-accent transition-colors"
-                title="Click to run connection test"
-            >
-                <RefreshCcw className="w-4 h-4 animate-spin" />
-                <span className="hidden sm:inline">Syncing...</span>
-                {/*
-                    This tooltip sits in the global header, and it was `whitespace-nowrap`
-                    with no width cap. The pending list is unbounded ("Waiting for:
-                    nisab_year_records, payment_records, ...") and the tooltip is centred
-                    on the button, so a long list grew past the viewport edge and pushed
-                    the whole document sideways — on EVERY page, because the header is
-                    global. It is only laid out while a sync is active, so the responsive
-                    check failed intermittently and on pages that render none of the
-                    components it edits, which reads as flaky rather than as this bug.
-                    `opacity-0` hides it but does not remove it from layout, so a hover-only
-                    tooltip still overflows. Capped and allowed to wrap instead.
-                */}
-                {/* ponytail: keep the width cap. `opacity-0` hides the tooltip but it stays in
-                    layout, so a centred tooltip with unbounded text overflows the viewport on
-                    its own; the cap plus wrapping is what makes it fit, and dropping it for
-                    `whitespace-nowrap` reintroduces exactly that overflow. The `rtl:` variant
-                    is the separate fix for the physical translate. */}
-                <div className="absolute top-full mt-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-max max-w-[min(16rem,calc(100vw-2rem))] bg-secondary text-secondary-foreground text-xs p-2 rounded shadow-card opacity-0 group-hover:opacity-100 z-50 pointer-events-none">
-                    Waiting for: {status.pending?.length ? status.pending.join(', ') : 'Server Response'}
-                    <br />
-                    (Click to Test Connection)
-                </div>
-            </button>
-        );
-    }
-
+  if (status.errors.length > 0) {
     return (
-        <div className="flex items-center gap-2 text-success text-sm px-3 py-1 bg-success-soft rounded-full transition-colors duration-500">
-            <CheckCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Synced</span>
-        </div>
+      <Link
+        to="/diagnostics"
+        role="status"
+        aria-live="polite"
+        title={t('sync.issueHint')}
+        className="flex items-center gap-2 rounded-full bg-danger-soft px-3 py-1 text-sm text-danger"
+      >
+        <AlertCircle className="h-4 w-4" aria-hidden="true" />
+        <span className="hidden sm:inline">{t('sync.issue')}</span>
+        <span className="sr-only">{t('sync.issueHint')}</span>
+      </Link>
     );
+  }
+
+  if (status.active) {
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        className="flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm text-secondary"
+      >
+        <RefreshCcw className="h-4 w-4 animate-spin" aria-hidden="true" />
+        <span className="hidden sm:inline">{t('sync.saving')}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      role="status"
+      aria-live="polite"
+      className="flex items-center gap-2 rounded-full bg-success-soft px-3 py-1 text-sm text-success"
+    >
+      <CheckCircle className="h-4 w-4" aria-hidden="true" />
+      <span className="hidden sm:inline">{t('sync.synced')}</span>
+    </span>
+  );
 };

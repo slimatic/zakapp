@@ -3,14 +3,22 @@
     "title": "Welcome to ZakApp",
     "subtitle": "Your companion for tracking Zakat-eligible wealth and fulfilling your obligation with confidence.",
     "getStarted": "Get Started",
-    "body": "Let's get your portfolios set up. You are not expected to enter all your information in one sitting. You can simply start by adding a few assets now and return to the wizard or your dashboard to add more anytime."
+    "body": "You don't have to enter everything now. Add a few assets and come back for the rest whenever you like."
+  },
+  "skip": {
+    "title": "Skip setup?",
+    "body": "You can add assets and start your zakat year from the dashboard whenever you like.",
+    "stay": "Keep setting up",
+    "leave": "Skip for now"
   },
   "nav": {
     "next": "Next",
     "back": "Back",
     "skip": "Skip Setup",
     "finish": "Finish",
-    "stepOf": "Step {{current}} of {{total}}"
+    "stepOf": "Step {{current}} of {{total}}",
+    "encryptedOnDevice": "Encrypted on device",
+    "privacyNote": "ZakApp protects your privacy. Your financial data is encrypted on this device before it is stored on your server."
   },
   "steps": {
     "identity": {

@@ -70,7 +70,7 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
       aria-current={isActive ? 'page' : undefined}
     >
       {icon && (
-        <span className="flex-shrink-0 hidden md:inline-flex w-5 h-5 lg:w-6 lg:h-6" aria-hidden="true">
+        <span className="flex-shrink-0 inline-flex w-5 h-5" aria-hidden="true">
           {icon}
         </span>
       )}

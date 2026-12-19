@@ -1,4 +1,11 @@
 {
+  "methodology": {
+    "standard": "المعيار",
+    "hanafi": "الحنفي",
+    "shafii": "الشافعي",
+    "maliki": "المالكي",
+    "hanbali": "الحنبلي"
+  },
   "education": {
     "understandingZakat": "فهم الزكاة والنصاب",
     "whatIsZakat": "ما هي <glossary>الزكاة</glossary>؟",
@@ -14,7 +21,7 @@
   },
   "privacy": {
     "upgradeAvailable": "ترقية الخصوصية متاحة",
-    "upgradeHint": "قم بالترقية إلى تشفير المعرفة الصفرية لأقصى خصوصية"
+    "upgradeHint": "رقِّ سجلاتك القديمة إلى الصيغة المشفّرة"
   },
   "hero": {
     "greeting": "السلام عليكم",
@@ -58,7 +65,15 @@
     "paymentsMade": "المدفوعات المُسجَّلة",
     "paymentsRemaining": "المدفوعات المتبقية",
     "viewDetailedRecord": "عرض السجل التفصيلي",
-    "belowNisabNoObligation": "ثروتك أقل من حدّ النصاب، فلا تجب الزكاة في الوقت الحالي."
+    "belowNisabNoObligation": "ثروتك أقل من حدّ النصاب، فلا تجب الزكاة في الوقت الحالي.",
+    "zakatableAssets": "الأصول الخاضعة للزكاة",
+    "deductibleDebts": "الديون القابلة للخصم",
+    "netZakatable": "صافي المال الخاضع للزكاة",
+    "nisabLine": "النصاب: {{amount}} ({{basis}}، {{grams}} غ)",
+    "metalGold": "الذهب",
+    "metalSilver": "الفضة",
+    "methodologyLine": "الطريقة: {{method}}",
+    "nisabUnavailable": "النصاب غير متاح"
   },
   "charts": {
     "assetComposition": "تكوين الأصول",
@@ -92,7 +107,17 @@
     "statActiveRecord": "السجل النشط",
     "statPaymentsMade": "المدفوعات المُسجَّلة",
     "statTrackingStatus": "حالة المتابعة",
-    "statusActive": "نشط"
+    "statusActive": "نشط",
+    "nisabUnavailableTitle": "أسعار النصاب غير متاحة",
+    "nisabUnavailableBody": "تعذّر تحميل أسعار الذهب والفضة الحالية، لذلك لا يمكن عرض مبلغ الزكاة. تحقّق من اتصالك وحاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "checkZakatTitle": "راجع زكاتك",
+    "checkZakatBody": "بياناتك جاهزة لكن تعذّر احتساب المبلغ. افتح الحاسبة لمعرفة ما ينقص.",
+    "paymentsRecordedTitle": "سُجّلت المدفوعات لهذه السنة",
+    "paymentsRecordedBody": "سُجّل {{amount}} لسنتك النشطة. التطبيق يسجّل ما تدخله ولا يؤكد إبراء الذمة.",
+    "noZakatDueTitle": "لا زكاة مستحقة لهذه السنة",
+    "noZakatDueBody": "ثروتك المسجّلة أقل من النصاب لهذه السنة، فلا زكاة واجبة وفق الطريقة التي اخترتها.",
+    "reviewYearLabel": "راجع السنة"
   },
   "guide": {
     "journeyTitle": "رحلتك مع الزكاة",
@@ -125,7 +150,7 @@
   "zakatableBadge": "خاضع للزكاة",
   "viewAllAssets": "عرض كل الأصول",
   "whyLocalFirst": "لماذا يعمل التطبيق على جهازك أولًا؟",
-  "featZeroKnowledge": "بنية بلا معرفة مسبقة",
+  "featZeroKnowledge": "تشفير على جهازك",
   "featOffline": "العمل دون اتصال",
   "featClientSideEncryption": "تشفير من جهة العميل (AES-GCM)",
   "learnMoreGithub": "اعرف المزيد على GitHub",
@@ -134,5 +159,17 @@
   "sendFeedback": "إرسال ملاحظات عبر البريد الإلكتروني",
   "feedback": "ملاحظات",
   "reassess": "إعادة التقييم",
-  "localFirstBody": "لحماية خصوصيتك المالية، يحسب ZakApp كل شيء<b> على جهازك</b>. لا تغادر بيانات أصولك متصفحك دون تشفير."
+  "localFirstBody": "يحسب ZakApp على جهازك ويشفّر سجلاتك قبل مزامنتها.",
+  "setup": {
+    "title": "ابدأ سجلك",
+    "body": "ثلاث خطوات قصيرة. يمكنك الإضافة لاحقًا، وتُشفَّر بياناتك على هذا الجهاز قبل تخزينها على خادمك.",
+    "step1Title": "سجّل ما تملك",
+    "step1Body": "النقد والذهب والاستثمارات والبضاعة والعملات الرقمية وكل ما قد يدخل في الزكاة.",
+    "step2Title": "ابدأ حولك",
+    "step2Body": "الحول نحو 354 يومًا. يتتبّع التطبيق الأيام والنصاب عنك.",
+    "step3Title": "سجّل ما دفعت",
+    "step3Body": "احفظ سجلًا بسيطًا لما أعطيته ومتى ولمن.",
+    "cta": "أضف أول أصل",
+    "guide": "الإعداد بالدليل"
+  }
 }

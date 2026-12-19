@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { Modal } from '../../components/ui/Modal';
 import { useOnboarding } from './context/OnboardingContext';
 import {
     IdentityStep,
@@ -15,14 +18,14 @@ import {
 } from './steps';
 
 const steps = [
-    { component: WelcomeStep, title: '' }, // No title for welcome
-    { component: IdentityStep, title: 'Identity & Methodology' },
-    { component: MetalsStep, title: 'Precious Metals' },
-    { component: CashStep, title: 'Cash Assets' },
-    { component: InvestmentsStep, title: 'Investments' },
-    { component: LiabilitiesStep, title: 'Liabilities' },
-    { component: ReviewStep, title: 'Review & Save' },
-    { component: ZakatSetupStep, title: 'Zakat Setup' },
+    { component: WelcomeStep, titleKey: '' }, // No title for welcome; WelcomeStep owns the h1
+    { component: IdentityStep, titleKey: 'steps.identity.title' },
+    { component: MetalsStep, titleKey: 'steps.metals.title' },
+    { component: CashStep, titleKey: 'steps.cash.title' },
+    { component: InvestmentsStep, titleKey: 'steps.investments.title' },
+    { component: LiabilitiesStep, titleKey: 'steps.liabilities.title' },
+    { component: ReviewStep, titleKey: 'steps.review.title' },
+    { component: ZakatSetupStep, titleKey: 'steps.zakatSetup.title' }
 ];
 
 export const OnboardingLayout: React.FC = () => {
@@ -33,30 +36,31 @@ export const OnboardingLayout: React.FC = () => {
     const progress = ((currentStep + 1) / totalSteps) * 100;
 
     const navigate = useNavigate();
+    const { t } = useTranslation('onboarding');
     const { user, updateLocalProfile } = useAuth();
+    const [showSkipConfirm, setShowSkipConfirm] = useState(false);
 
     const handleSkip = async () => {
-        if (window.confirm("Skip the setup wizard? You can always access these tools from the Dashboard.")) {
-            if (user?.id) {
-                // Mark as skipped in local prefs (legacy)
-                localStorage.setItem(`zakapp_local_prefs_${user.id}`, JSON.stringify({
-                    skipped: true,
-                    completedAt: new Date().toISOString()
-                }));
+        setShowSkipConfirm(false);
+        if (user?.id) {
+            // Mark as skipped in local prefs (legacy)
+            localStorage.setItem(`zakapp_local_prefs_${user.id}`, JSON.stringify({
+                skipped: true,
+                completedAt: new Date().toISOString()
+            }));
 
-                // Update User Context to prevent Redirect Loop
-                try {
-                    await updateLocalProfile({ isSetupCompleted: true });
-                } catch (error) {
-                    console.error("OnboardingLayout: Failed to update profile, relying on local prefs fallback", error);
-                }
+            // Update User Context to prevent Redirect Loop
+            try {
+                await updateLocalProfile({ isSetupCompleted: true });
+            } catch (error) {
+                console.error("OnboardingLayout: Failed to update profile, relying on local prefs fallback", error);
             }
-            navigate('/dashboard');
         }
+        navigate('/dashboard');
     };
 
     return (
-        <div className="min-h-screen bg-surface-2 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative bg-[url('/patterns/grid.svg')]">
+        <main id="main-content" className="min-h-screen bg-surface-2 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
             {/* Learning Hub - Top Left */}
             <div className="absolute top-4 start-4 sm:top-8 sm:start-8 z-10">
                 <Link
@@ -76,10 +80,11 @@ export const OnboardingLayout: React.FC = () => {
             {/* Skip Option - Top Right */}
             <div className="absolute top-4 end-4 sm:top-8 sm:end-8 z-10">
                 <button
-                    onClick={handleSkip}
+                    type="button"
+                    onClick={() => setShowSkipConfirm(true)}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium flex items-center gap-1 px-3 py-1 rounded-md hover:bg-muted"
                 >
-                    <span>Skip Setup</span>
+                    <span>{t('nav.skip')}</span>
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                     </svg>
@@ -94,26 +99,36 @@ export const OnboardingLayout: React.FC = () => {
                     <div className="mb-8">
                         <div className="flex justify-between items-center mb-4">
                             <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
-                                Step {currentStep + 1} of {totalSteps}
+                                {t('nav.stepOf', { current: currentStep + 1, total: totalSteps })}
                             </span>
                             {/* Privacy Indicator */}
-                            <div className="flex items-center text-xs text-tertiary bg-surface-2 px-2 py-1 rounded-md">
-                                <span className="me-1">🔒</span>
-                                Encrypted on Device
+                            <div className="flex items-center text-xs text-muted-foreground bg-surface-2 px-2 py-1 rounded-md">
+                                <Lock className="me-1 h-3.5 w-3.5" aria-hidden="true" />
+                                {t('nav.encryptedOnDevice')}
                             </div>
                         </div>
 
                         {/* Progress Bar */}
-                        <div className="w-full bg-muted rounded-full h-2 mb-6 overflow-hidden">
+                        <div
+                            role="progressbar"
+                            aria-label={t('nav.stepOf', { current: currentStep + 1, total: totalSteps })}
+                            aria-valuemin={1}
+                            aria-valuemax={totalSteps}
+                            aria-valuenow={currentStep + 1}
+                            aria-valuetext={t('nav.stepOf', { current: currentStep + 1, total: totalSteps })}
+                            className="w-full bg-muted rounded-full h-2 mb-6 overflow-hidden"
+                        >
                             <div
-                                className="bg-secondary h-full rounded-full transition-all duration-500 ease-out shadow-[0_0_10px_rgba(16,185,129,0.4)]"
+                                className="bg-secondary h-full rounded-full transition-all duration-500 ease-out"
                                 style={{ width: `${progress}%` }}
                             ></div>
                         </div>
 
-                        <h2 className="text-center text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                            {steps[currentStep].title}
-                        </h2>
+                        {currentStep > 0 && (
+                            <h1 className="text-center font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                                {t(steps[currentStep].titleKey)}
+                            </h1>
+                        )}
                     </div>
 
                     <AnimatePresence mode="wait">
@@ -130,10 +145,34 @@ export const OnboardingLayout: React.FC = () => {
                     </AnimatePresence>
                 </div>
 
-                <p className="text-center text-xs text-tertiary mt-6">
-                    ZakApp protects your privacy. Your financial data never leaves your device unencrypted.
+                <p className="text-center text-xs text-muted-foreground mt-6">
+                    {t('nav.privacyNote')}
                 </p>
             </div>
-        </div>
+
+            <Modal
+                isOpen={showSkipConfirm}
+                onClose={() => setShowSkipConfirm(false)}
+                title={t('skip.title')}
+            >
+                <p className="text-sm text-muted-foreground">{t('skip.body')}</p>
+                <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <button
+                        type="button"
+                        onClick={() => setShowSkipConfirm(false)}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-strong px-4 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                        {t('skip.stay')}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleSkip}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-secondary px-4 text-sm font-semibold text-secondary-foreground hover:bg-secondary/90"
+                    >
+                        {t('skip.leave')}
+                    </button>
+                </div>
+            </Modal>
+        </main>
     );
 };
