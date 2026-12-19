@@ -116,7 +116,7 @@ export class AuthMiddleware {
       // during this process's lifetime, so an admin's deactivation needs a
       // durable check as well.
       //
-      // ponytail: one indexed primary-key read per authenticated request, on the
+      // one indexed primary-key read per authenticated request, on the
       // hot path. That is the price of the toggle biting immediately; the row is
       // tiny and SQLite serves it locally. Measured at 0.46 ms/request against
       // the dev DB (2,000 iterations) - not worth a cache yet. If it ever becomes
@@ -265,16 +265,6 @@ export class AuthMiddleware {
         message: 'Authentication required for admin access'
       });
       return;
-    }
-
-    // In test environment allow a simple header to act as admin (test-only bypass)
-    try {
-      if (process.env.NODE_ENV === 'test' && (req.headers['x-test-admin'] === '1' || req.headers['x-test-admin'] === 'true')) {
-        next();
-        return;
-      }
-    } catch (e) {
-      // ignore header parsing errors
     }
 
     // Check user role from database

@@ -18,14 +18,16 @@
 set -euo pipefail
 
 BRANCH="${1:-develop}"
-BASE="${ZAK_BASE:-https://chuwi-ubuntu.tail7ffff.ts.net}"
+BASE="${ZAK_BASE:-http://127.0.0.1:4175}"
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
-# nvm's node, since the preview service uses it and the build scripts expect it.
-NODE_BIN="/home/chuwi_agent/.nvm/versions/node/v24.13.0/bin"
-[ -d "$NODE_BIN" ] && export PATH="$NODE_BIN:$PATH"
+# nvm's newest node, since the preview service uses it and the build scripts expect it.
+if [ -d "${NVM_DIR:-$HOME/.nvm}/versions/node" ]; then
+  NODE_BIN="$(ls -d "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin 2>/dev/null | sort -V | tail -1)"
+  [ -n "$NODE_BIN" ] && export PATH="$NODE_BIN:$PATH"
+fi
 
 log() { printf '  %s\n' "$*"; }
 die() { printf '  ERROR: %s\n' "$*" >&2; exit "${2:-1}"; }

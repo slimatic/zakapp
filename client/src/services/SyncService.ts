@@ -26,7 +26,7 @@
  * Security: Uses JWT tokens issued by backend, NOT exposed credentials.
  * Tokens are fetched from /api/sync/token and auto-refresh before expiry.
  * 
- * @architect Zero-Knowledge: Documents are encrypted client-side before sync
+ * Zero-Knowledge: Documents are encrypted client-side before sync
  */
 
 import { RxDatabase } from 'rxdb';
