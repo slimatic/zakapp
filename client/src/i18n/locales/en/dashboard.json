@@ -1,4 +1,11 @@
 {
+  "methodology": {
+    "standard": "Standard",
+    "hanafi": "Hanafi",
+    "shafii": "Shafi'i",
+    "maliki": "Maliki",
+    "hanbali": "Hanbali"
+  },
   "education": {
     "understandingZakat": "Understanding Zakat & Nisab",
     "whatIsZakat": "What is <glossary>zakat</glossary>?",
@@ -46,7 +53,7 @@
   },
   "privacy": {
     "upgradeAvailable": "Privacy Upgrade Available",
-    "upgradeHint": "Upgrade to zero-knowledge encryption for maximum privacy"
+    "upgradeHint": "Upgrade your legacy records to the encrypted format"
   },
   "widget": {
     "wealthSummary": "Wealth Summary",
@@ -58,7 +65,15 @@
     "paymentsMade": "Payments Made",
     "paymentsRemaining": "Payments Remaining",
     "viewDetailedRecord": "View Detailed Record",
-    "belowNisabNoObligation": "Your wealth is below the Nisab threshold. No Zakat obligation at this time."
+    "belowNisabNoObligation": "Your wealth is below the Nisab threshold. No Zakat obligation at this time.",
+    "zakatableAssets": "Zakatable assets",
+    "deductibleDebts": "Deductible debts",
+    "netZakatable": "Net zakatable",
+    "nisabLine": "Nisab: {{amount}} ({{basis}}, {{grams}} g)",
+    "metalGold": "gold",
+    "metalSilver": "silver",
+    "methodologyLine": "Method: {{method}}",
+    "nisabUnavailable": "Nisab unavailable"
   },
   "charts": {
     "assetComposition": "Asset Composition",
@@ -92,7 +107,17 @@
     "statActiveRecord": "Active Record",
     "statPaymentsMade": "Payments Made",
     "statTrackingStatus": "Tracking Status",
-    "statusActive": "Active"
+    "statusActive": "Active",
+    "nisabUnavailableTitle": "Nisab prices unavailable",
+    "nisabUnavailableBody": "We couldn't load the current gold and silver prices, so no zakat figure can be shown. Check your connection and try again.",
+    "retry": "Try again",
+    "checkZakatTitle": "Check your zakat",
+    "checkZakatBody": "Your inputs are ready but the figure could not be calculated. Open the calculator to see what is missing.",
+    "paymentsRecordedTitle": "Payments recorded for this year",
+    "paymentsRecordedBody": "{{amount}} recorded toward your active year. The app records what you enter; it does not confirm the obligation was discharged.",
+    "noZakatDueTitle": "No zakat due for this year",
+    "noZakatDueBody": "Your recorded wealth is below the nisab for this year, so no zakat is due under your chosen method.",
+    "reviewYearLabel": "Review the year"
   },
   "guide": {
     "journeyTitle": "Your Zakat Journey",
@@ -125,7 +150,7 @@
   "zakatableBadge": "Zakatable",
   "viewAllAssets": "View All Assets",
   "whyLocalFirst": "Why Local-First?",
-  "featZeroKnowledge": "Zero-Knowledge Architecture",
+  "featZeroKnowledge": "Encrypted on your device",
   "featOffline": "Offline Capability",
   "featClientSideEncryption": "Client-Side Encryption (AES-GCM)",
   "learnMoreGithub": "Learn More on GitHub",
@@ -134,5 +159,17 @@
   "sendFeedback": "Send Feedback via Email",
   "feedback": "Feedback",
   "reassess": "Re-assess",
-  "localFirstBody": "To protect your financial privacy, ZakApp calculates everything<b> on your device</b>. Your asset data never leaves your browser unencrypted."
+  "localFirstBody": "ZakApp calculates on your device and encrypts your records before they sync.",
+  "setup": {
+    "title": "Set up your record",
+    "body": "Three short steps. You can add more later, and your data is encrypted on this device before it is stored on your server.",
+    "step1Title": "Record what you own",
+    "step1Body": "Cash, gold, investments, business stock, crypto, and anything else that may count.",
+    "step2Title": "Start your zakat year",
+    "step2Body": "A hawl runs about 354 days. The app tracks the days and the nisab for you.",
+    "step3Title": "Record what you pay",
+    "step3Body": "Keep a simple record of what you gave, when, and to whom.",
+    "cta": "Add your first asset",
+    "guide": "Set up with the guide"
+  }
 }

@@ -36,6 +36,14 @@ vi.mock('../hooks/usePaymentRepository', () => ({
     usePaymentRepository: vi.fn(),
 }));
 
+vi.mock('../hooks/useLiabilityRepository', () => ({
+    useLiabilityRepository: () => ({ liabilities: [], isLoading: false, error: null }),
+}));
+
+vi.mock('../hooks/useUserSettingsRepository', () => ({
+    useUserSettingsRepository: () => ({ settings: { preferredMethodology: 'STANDARD' }, isLoading: false }),
+}));
+
 vi.mock('../contexts/PrivacyContext', () => ({
     useMaskedCurrency: () => (val: number) => `$${val}`,
 }));
@@ -65,7 +73,7 @@ describe('Dashboard Redirection', () => {
         localStorage.clear();
     });
 
-    it('redirects to onboarding when user has no assets and no local prefs', async () => {
+    it('shows the setup checklist instead of redirecting when the account is empty', async () => {
         (useAssetRepository as any).mockReturnValue({
             assets: [],
             isLoading: false,
@@ -90,10 +98,12 @@ describe('Dashboard Redirection', () => {
             </QueryClientProvider>
         );
 
-        // Should redirect
+        // The v2 dashboard no longer bounces an empty account to the wizard:
+        // it greets and offers the three-step checklist in place.
         await waitFor(() => {
-            expect(navigate).toHaveBeenCalledWith('/onboarding');
+            expect(screen.getByText('Set up your record')).toBeInTheDocument();
         });
+        expect(navigate).not.toHaveBeenCalledWith('/onboarding');
     });
 
     it('does NOT redirect when user has assets', async () => {

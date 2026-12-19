@@ -18,7 +18,17 @@
     "logout": "Log out",
     "adminDashboard": "Admin dashboard",
     "learn": "Learn",
-    "you": "You"
+    "you": "You",
+    "wealth": "Wealth",
+    "zakat": "Zakat",
+    "record": "Record",
+    "tools": "Tools"
+  },
+  "sync": {
+    "saving": "Saving...",
+    "synced": "Saved",
+    "issue": "Sync issue",
+    "issueHint": "Some records have not synced. Open Diagnostics."
   },
   "a11y": {
     "mainNavigation": "Main navigation",
@@ -32,19 +42,21 @@
     "closeMenu": "Close menu",
     "mobileNavMenu": "Mobile navigation menu",
     "bottomNavigation": "Bottom navigation",
-    "openMoreMenu": "Open more menu"
+    "openMoreMenu": "Open more menu",
+    "close": "Close",
+    "progress": "Progress"
   },
   "auth": {
     "brand": "ZakApp",
     "loginTitle": "Welcome back",
     "loginSubtitle": "Sign in to your vault. Your data is decrypted on this device.",
     "registerTitle": "Create your vault",
-    "registerSubtitle": "Everything is encrypted on your device before it syncs.",
+    "registerSubtitle": "Your records are encrypted on your device before they sync.",
     "newToApp": "New to ZakApp?",
     "createVault": "Create your vault",
     "alreadyHaveVault": "Already have a vault?",
     "signIn": "Sign in",
-    "encryptedOnDevice": "End-to-end encrypted on your device",
+    "encryptedOnDevice": "Encrypted on your device before sync",
     "username": "Username",
     "usernameOrEmail": "Username or email",
     "firstName": "First name",

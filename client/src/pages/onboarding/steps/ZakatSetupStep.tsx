@@ -8,16 +8,17 @@ import { useNisabRecordRepository } from '../../../hooks/useNisabRecordRepositor
 import { useLiabilityRepository } from '../../../hooks/useLiabilityRepository';
 import { usePaymentRepository } from '../../../hooks/usePaymentRepository';
 import { useNisabThreshold } from '../../../hooks/useNisabThreshold';
-import { calculateWealth } from '../../../core/calculations/wealthCalculator';
+import { calculateZakat, type ZakatMethodology } from '../../../core/calculations/zakat';
 import { hawlDates } from '../../../core/calculations/hawl';
 import { useOnboarding } from '../context/OnboardingContext';
 import { getCurrencySymbol, formatCurrency as formatCurrencyCanonical } from '../../../utils/formatters';
+import { Calculator } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useDisplayCurrency } from '../../../hooks/useDisplayCurrency';
 
 export const ZakatSetupStep: React.FC = () => {
   const { t } = useTranslation('onboarding');
-    const { data } = useOnboarding();
+    const { data, prevStep } = useOnboarding();
     const { user, updateLocalProfile } = useAuth();
     const { assets: dbAssets, isLoading: isLoadingAssets } = useAssetRepository();
     const { liabilities: dbLiabilities, isLoading: isLoadingLiabilities } = useLiabilityRepository();
@@ -27,7 +28,7 @@ export const ZakatSetupStep: React.FC = () => {
     // Use the user's chosen currency for nisab (#310) — onboarding saves asset
     // values in that currency, so the threshold must be in the same currency.
     const onboardingCurrency = data.settings?.currency || 'USD';
-    const { nisabAmount, goldPrice, silverPrice } = useNisabThreshold(
+    const { nisabAmount, nisabPair, goldPrice, silverPrice } = useNisabThreshold(
     onboardingCurrency,
     nisabBasis,
     useDisplayCurrency().nisabStandard
@@ -39,46 +40,28 @@ export const ZakatSetupStep: React.FC = () => {
     const [zakatPaid, setZakatPaid] = useState<number>(0);
     const [estimates, setEstimates] = useState<any>(null);
 
-    // Calculate Estimates based on SAVED DB Data
+    // The wizard uses the same canonical engine as every other surface; it no
+    // longer applies a flat 2.5% to zakatable wealth minus every liability.
+    const madhab = data.methodology?.madhab || 'standard';
+    const methodology = (madhab === 'hanafi' ? 'HANAFI' : madhab === 'shafii' ? 'SHAFII' : 'STANDARD') as ZakatMethodology;
+    const nisabGold = nisabPair?.gold;
+    const nisabSilver = nisabPair?.silver;
+
     useEffect(() => {
-        if (!isLoadingAssets && !isLoadingLiabilities) {
-            // Handle empty assets case - set default zero estimates
-            if (dbAssets.length === 0) {
-                setEstimates({
-                    totalWealth: 0,
-                    zakatableWealth: 0,
-                    totalLiabilities: 0,
-                    netZakatable: 0,
-                    totalZakatDue: 0
-                });
-                return;
-            }
-
-            // Original logic for when assets exist
-            const activeAssets = dbAssets.filter(a => a.isActive);
-            const wealthStats = calculateWealth(
-                activeAssets,
-                [],
-                new Date(),
-                (user?.settings?.preferredMethodology || 'STANDARD') as any
-            );
-
-            // Calculate Liabilities (Manual sum as specific hook might return different structure, but assuming array)
-            // Note: LiabilityRepo typically exposes `liabilities` array
-            const totalLiabilities = dbLiabilities.reduce((sum, l) => sum + (l.amount || 0), 0);
-
-            const netZakatable = Math.max(0, wealthStats.zakatableWealth - totalLiabilities);
-            const totalZakatDue = netZakatable * 0.025;
-
-            setEstimates({
-                totalWealth: wealthStats.totalWealth,
-                zakatableWealth: wealthStats.zakatableWealth,
-                totalLiabilities,
-                netZakatable,
-                totalZakatDue
-            });
+        if (isLoadingAssets || isLoadingLiabilities) return;
+        if (nisabGold === undefined || nisabSilver === undefined) {
+            setEstimates(null);
+            return;
         }
-    }, [dbAssets, dbLiabilities, isLoadingAssets, isLoadingLiabilities, user?.settings?.preferredMethodology]);
+        const calc = calculateZakat(dbAssets, dbLiabilities, { gold: nisabGold, silver: nisabSilver }, methodology);
+        setEstimates({
+            totalWealth: calc.totalAssets,
+            zakatableWealth: calc.zakatableAssets,
+            totalLiabilities: calc.totalLiabilities,
+            netZakatable: calc.netWorth,
+            totalZakatDue: calc.zakatDue,
+        });
+    }, [dbAssets, dbLiabilities, isLoadingAssets, isLoadingLiabilities, nisabGold, nisabSilver, methodology]);
 
     const handleFinish = async () => {
         setIsSubmitting(true);
@@ -184,7 +167,7 @@ export const ZakatSetupStep: React.FC = () => {
         <div className="space-y-8 animate-fadeIn">
             <div className="text-center">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-accent mb-6">
-                    <span className="text-3xl">🧮</span>
+                    <Calculator className="h-8 w-8 text-secondary" aria-hidden="true" />
                 </div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">{t('steps.zakatSetup.title')}</h2>
                 <p className="text-muted-foreground max-w-lg mx-auto">
@@ -195,7 +178,6 @@ export const ZakatSetupStep: React.FC = () => {
             <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
                 <div className="bg-muted px-6 py-4 border-b border-border flex justify-between items-center">
                     <h3 className="font-semibold text-foreground">{t('steps.zakatSetup.portfolioSummary')}</h3>
-                    <span className="text-xs text-muted-foreground uppercase tracking-wider">{t('steps.zakatSetup.sourceDatabase')}</span>
                 </div>
                 <div className="p-6 space-y-4">
                     <div className="flex justify-between items-center">
@@ -225,7 +207,7 @@ export const ZakatSetupStep: React.FC = () => {
 
             {/* Payment Input */}
             <div className="bg-card rounded-xl border border-border p-6">
-                <label className="block text-sm font-medium text-foreground/80 mb-3">
+                <label htmlFor="onboarding-zakat-paid" className="block text-sm font-medium text-foreground/80 mb-3">
                     Have you already paid any Zakat for this period?
                 </label>
                 <div className="relative rounded-md shadow-sm max-w-md mx-auto">
@@ -233,9 +215,11 @@ export const ZakatSetupStep: React.FC = () => {
                         <span className="text-muted-foreground sm:text-sm">{currencySymbol}</span>
                     </div>
                     <input
+                        id="onboarding-zakat-paid"
                         type="number"
                         min="0"
                         step="0.01"
+                        inputMode="decimal"
                         value={zakatPaid || ''}
                         onChange={(e) => setZakatPaid(parseFloat(e.target.value) || 0)}
                         className="focus:ring-ring focus:border-ring block w-full ps-7 pe-12 sm:text-sm border-border-strong rounded-md py-3"
@@ -247,13 +231,22 @@ export const ZakatSetupStep: React.FC = () => {
                 </p>
             </div>
 
-            <div className="flex justify-end pt-4">
+            <div className="flex flex-col-reverse gap-3 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <button
+                    type="button"
+                    onClick={prevStep}
+                    disabled={isSubmitting}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50"
+                >
+                    {t('nav.back')}
+                </button>
+                <button
+                    type="button"
                     onClick={handleFinish}
                     disabled={isSubmitting}
                     className="w-full sm:w-auto px-12 py-4 bg-secondary text-secondary-foreground rounded-xl font-semibold shadow-elev-2 hover:bg-secondary/90 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                    {isSubmitting ? 'Finalizing...' : 'Finish & Go to Dashboard →'}
+                    {isSubmitting ? 'Finalizing...' : 'Finish & Go to Dashboard'}
                 </button>
             </div>
         </div>

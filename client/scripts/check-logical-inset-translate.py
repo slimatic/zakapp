@@ -65,10 +65,11 @@ if files_scanned == 0:
     print(f"FAIL: no .tsx files found under {ROOT} - check is not scanning anything")
     sys.exit(1)
 
-# Regression guard: the three fixed sites must keep their rtl: override.
+# Regression guard: the fixed sites must keep their rtl: override.
+# SyncIndicator's centred tooltip was removed in v2 (the header now only shows
+# a quiet text state), so its guard is gone with it.
 for rel, needle in (
     ("components/ui/Tooltip.tsx", "rtl:translate-x-1/2"),
-    ("components/SyncIndicator.tsx", "rtl:translate-x-1/2"),
     ("components/pwa/UpdateNotification.tsx", "md:rtl:translate-x-1/2"),
 ):
     p = ROOT / rel

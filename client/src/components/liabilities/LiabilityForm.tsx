@@ -147,7 +147,7 @@ export const LiabilityForm: React.FC<LiabilityFormProps> = ({ liability, onSucce
                         <select
                             value={formData.type}
                             onChange={e => handleChange('type', e.target.value)}
-                            className="w-full border-input rounded-md shadow-sm focus:border-primary-500 focus:ring-ring"
+                            className="w-full border-input rounded-md shadow-sm focus:border-ring focus:ring-ring"
                         >
                             <option value="short_term">Short Term (Immediate)</option>
                             <option value="long_term">Long Term (Deferred)</option>
@@ -186,7 +186,7 @@ export const LiabilityForm: React.FC<LiabilityFormProps> = ({ liability, onSucce
                         <select
                             value={formData.currency}
                             onChange={e => handleChange('currency', e.target.value)}
-                            className="w-full border-input rounded-md shadow-sm focus:border-primary-500 focus:ring-ring"
+                            className="w-full border-input rounded-md shadow-sm focus:border-ring focus:ring-ring"
                         >
                             {getSupportedCurrencies().map((code: CurrencyCode) => (
                                 <option key={code} value={code}>{code} - {getCurrencySymbol(code)}</option>
@@ -243,7 +243,7 @@ export const LiabilityForm: React.FC<LiabilityFormProps> = ({ liability, onSucce
                         value={formData.notes}
                         onChange={e => handleChange('notes', e.target.value)}
                         rows={3}
-                        className="w-full border-input rounded-md shadow-sm focus:border-primary-500 focus:ring-ring"
+                        className="w-full border-input rounded-md shadow-sm focus:border-ring focus:ring-ring"
                     />
                 </div>
 

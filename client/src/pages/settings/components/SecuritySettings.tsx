@@ -251,14 +251,14 @@ export const SecuritySettings: React.FC = () => {
             */}
             {blockedError && (
                 <div
-                    className="rounded-lg border border-amber-300 bg-amber-50 p-4"
+                    className="rounded-lg border border-warn/30 bg-warn-soft p-4"
                     role="alert"
                     data-testid="vault-blocked"
                 >
-                    <h3 className="font-medium text-amber-900">
+                    <h3 className="font-medium text-warn-strong">
                         Your password was not changed
                     </h3>
-                    <p className="mt-1 text-sm text-amber-800">
+                    <p className="mt-1 text-sm text-warn-strong">
                         {blockedError.unreadableCount === 1
                             ? 'One value in your vault could not be read with your current password,'
                             : `${blockedError.unreadableCount} values in your vault could not be read with your current password,`}{' '}
@@ -269,16 +269,16 @@ export const SecuritySettings: React.FC = () => {
 
                     <ul className="mt-3 space-y-1.5" data-testid="vault-blocked-records">
                         {describeBlockedRecords(blockedError.blocked).map((line, index) => (
-                            <li key={index} className="text-sm text-amber-900">
+                            <li key={index} className="text-sm text-warn-strong">
                                 <span className="mr-2" aria-hidden="true">•</span>
                                 {line}
                             </li>
                         ))}
                     </ul>
 
-                    <div className="mt-4 border-t border-amber-200 pt-3">
-                        <h4 className="text-sm font-medium text-amber-900">How to clear this</h4>
-                        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-amber-800">
+                    <div className="mt-4 border-t border-warn/30 pt-3">
+                        <h4 className="text-sm font-medium text-warn-strong">How to clear this</h4>
+                        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-warn-strong">
                             <li>
                                 Open the item above and re-save it. Saving re-encrypts its value
                                 under your current password.
@@ -292,7 +292,7 @@ export const SecuritySettings: React.FC = () => {
                                 Reload this page — the file is re-read — and change your password.
                             </li>
                         </ol>
-                        <p className="mt-2 text-xs text-amber-700">
+                        <p className="mt-2 text-xs text-warn-strong">
                             Nothing is deleted until you choose to. Step 2 is the only step that
                             removes anything, and only the item you delete.
                         </p>

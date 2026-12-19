@@ -25,6 +25,7 @@ CHECKS = [
     "check-no-remote-scripts.py",
     "check-payment-vocabulary.py",
     "check-pdf-theme.py",
+    "check-privacy-claims.py",
     "check-public-strings.py",
     "check-runtime-config.py",
     "check-sender-domain-resolves.py",

@@ -64,6 +64,8 @@ export interface DashboardHeroProps {
   methodology?: string;
   /** Where "See how this was calculated" points. */
   calculationHref?: string;
+  /** False on the empty dashboard: greet, but do not claim a figure or a status. */
+  showFigure?: boolean;
 }
 
 export const DashboardHero: React.FC<DashboardHeroProps> = ({
@@ -72,7 +74,8 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
   currency,
   hijriYear,
   methodology,
-  calculationHref = '/calculator'
+  calculationHref = '/calculator',
+  showFigure = true
 }) => {
   const { t, i18n } = useTranslation('dashboard');
   // Locale-aware date. This was pinned to 'en-US', which rendered an English
@@ -95,16 +98,16 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
 
   return (
     <section className="text-start">
-      <p className="text-[13px] font-medium text-muted-foreground">
+      <h1 className="text-[13px] font-medium text-muted-foreground">
         {t('hero.greeting')}
-        {userName ? `, ${userName}` : ''} · <span className="tabular-nums">{today}</span>
-      </p>
+        {userName ? `, ${userName}` : ''} · <span className="font-normal tabular-nums">{today}</span>
+      </h1>
 
-      {notCalculated ? (
+      {!showFigure ? null : notCalculated ? (
         // No canonical figure available. Showing 2.5% of every asset here would
         // present an invented number as a financial obligation, so we say so.
         <p
-          className="mt-1 text-2xl font-semibold text-secondary"
+          className="mt-1 font-heading text-2xl font-semibold text-secondary"
           aria-describedby="hero-zakat-status"
         >
           {t('hero.notCalculated')}
@@ -119,26 +122,28 @@ export const DashboardHero: React.FC<DashboardHeroProps> = ({
         />
       )}
 
-      <p id="hero-zakat-status" className="mt-1 text-[13px] text-muted-foreground">
-        {notCalculated ? (
-          <>
-            {t('hero.notCalculatedHint')}{' '}
-            <Link to={calculationHref} className="text-primary hover:underline underline-offset-2">
-              {t('hero.calculateNow')}
-            </Link>
-          </>
-        ) : (
-          <>
-            {qualifiers.length
-              ? t('hero.estimatedDueWith', { qualifiers: qualifiers.join(' · ') })
-              : t('hero.estimatedDue')}{' '}
-            ·{' '}
-            <Link to={calculationHref} className="text-primary hover:underline underline-offset-2">
-              {t('hero.seeCalculation')}
-            </Link>
-          </>
-        )}
-      </p>
+      {!showFigure ? null : (
+        <p id="hero-zakat-status" className="mt-1 text-[13px] text-muted-foreground">
+          {notCalculated ? (
+            <>
+              {t('hero.notCalculatedHint')}{' '}
+              <Link to={calculationHref} className="font-medium text-secondary hover:underline underline-offset-2">
+                {t('hero.calculateNow')}
+              </Link>
+            </>
+          ) : (
+            <>
+              {qualifiers.length
+                ? t('hero.estimatedDueWith', { qualifiers: qualifiers.join(' · ') })
+                : t('hero.estimatedDue')}{' '}
+              ·{' '}
+              <Link to={calculationHref} className="font-medium text-secondary hover:underline underline-offset-2">
+                {t('hero.seeCalculation')}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 };
@@ -240,13 +245,13 @@ export const HawlCard: React.FC<HawlCardProps> = ({
           <div className="mt-3 flex flex-wrap gap-2.5">
             <Link
               to={hawlHref}
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors min-h-[40px]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border-strong bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
               {t('hawl.openRecord')}
             </Link>
             <Link
               to={paymentHref}
-              className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-primary hover:underline underline-offset-2 transition-colors min-h-[40px]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 text-sm font-medium text-secondary underline-offset-2 transition-colors hover:underline"
             >
               {t('hawl.recordPayment')}
             </Link>
@@ -275,17 +280,15 @@ const ACTIONS: Array<{
   icon: typeof Wallet;
   titleKey: string;
   subtitleKey: string;
-  tone: 'teal' | 'amber' | 'green';
+  tone: 'teal' | 'green';
 }> = [
   { to: '/assets', icon: Wallet, titleKey: 'quickActions.addAsset', subtitleKey: 'quickActions.addAssetHint', tone: 'teal' },
-  { to: '/nisab-records', icon: Moon, titleKey: 'quickActions.hawlRecords', subtitleKey: 'quickActions.hawlRecordsHint', tone: 'amber' },
   { to: '/calculator', icon: Calculator, titleKey: 'quickActions.calculator', subtitleKey: 'quickActions.calculatorHint', tone: 'green' },
   { to: '/learn', icon: BookOpen, titleKey: 'quickActions.learn', subtitleKey: 'quickActions.learnHint', tone: 'teal' }
 ];
 
 const CHIP_TONES = {
   teal: 'bg-accent text-secondary',
-  amber: 'bg-warn-soft text-warn-strong',
   green: 'bg-success-soft text-success'
 } as const;
 
@@ -296,7 +299,7 @@ export const QuickActions: React.FC = () => {
     <h2 className="font-heading font-semibold text-base text-secondary mt-7 mb-3">
       {t('quickActions.title')}
     </h2>
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
       {ACTIONS.map(({ to, icon: Icon, titleKey, subtitleKey, tone }) => (
         <Link
           key={to}

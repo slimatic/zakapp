@@ -16,10 +16,13 @@
  */
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/utils';
 
 interface ProgressProps {
   value: number;
+  /** Accessible name for the progress indicator. */
+  label?: string;
   className?: string;
   indicatorClassName?: string;
 }
@@ -28,7 +31,9 @@ export const Progress: React.FC<ProgressProps> = ({
   value,
   className,
   indicatorClassName,
+  label,
 }) => {
+  const { t } = useTranslation('common');
   const clampedValue = Math.min(100, Math.max(0, value));
 
   return (
@@ -38,6 +43,7 @@ export const Progress: React.FC<ProgressProps> = ({
         className
       )}
       role="progressbar"
+      aria-label={label || t('a11y.progress')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={clampedValue}
