@@ -1,6 +1,6 @@
 # Deployment — how it works, what to standardise, and what to fix
 
-**Prepared for Salim · 2026-09-27 · branch `develop` @ `db42540a`**
+**Prepared for the maintainer · 2026-09-27 · branch `develop` @ `db42540a`**
 
 Everything below was tested by standing the stack up in a sandbox
 (`/tmp/zak-sandbox/repo`), not read off the repo. Where a claim comes from a live

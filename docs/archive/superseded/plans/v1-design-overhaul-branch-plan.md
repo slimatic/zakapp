@@ -1,10 +1,10 @@
 # ZakApp v1.0 Design Overhaul - Branch Plan
 
 **Branch:** `feature/v1-design-overhaul` (LOCAL ONLY - never pushed to origin)
-**Status:** PHASES 1-4 COMPLETE (pending Salim's Phase 5 go)
-**Directive (Salim, 2026-09-23):** No code from this project leaves this machine.
+**Status:** PHASES 1-4 COMPLETE (pending the maintainer's Phase 5 go)
+**Directive (the maintainer, 2026-09-23):** No code from this project leaves this machine.
 The pre-push hook in `.git/hooks/pre-push` blocks all pushes; override only with
-Salim's explicit in-chat approval via `touch .git/allow-push-once` (then delete).
+the maintainer's explicit in-chat approval via `touch .git/allow-push-once` (then delete).
 Merge to `main` also requires his approval.
 
 ## Goal
@@ -13,8 +13,8 @@ Rebuild ZakApp's frontend on the approved Nur (light) + Qamar (dark) design syst
 overlay** that:
 1. never breaks backend functionality or existing tests
 2. layers cleanly over any 0.17.x patch work happening in parallel on `main`
-3. can be deployed locally on the chuwi server for Salim's smoke testing at any time
-4. lands as v1.0 when Salim says so - not before
+3. can be deployed locally on the local preview server for the maintainer's smoke testing at any time
+4. lands as v1.0 when the maintainer says so - not before
 
 ## Why a token overlay works here (verified against codebase)
 - `client/src/index.css` already runs the shadcn HSL variable system
@@ -58,7 +58,7 @@ overlay** that:
 - **Status: COMPLETE** — built assets verified
 - `npm run build` → 19.70s, no errors
 - Local preview: `vite preview --port 4173 --host 0.0.0.0` → 200 on
-  localhost / LAN (192.168.86.240) / Tailscale (100.115.164.6)
+  localhost / LAN (192.0.2.10) / Tailscale (203.0.113.10)
 - Built CSS verified: `--primary` = `26 90% 37%` (Nur) + `41 62% 56%` (Qamar)
 - `font-display:swap` on all 6 self-hosted font faces
 - No Google Fonts `<link>` in built HTML
@@ -73,7 +73,7 @@ overlay** that:
 - Bundle: largest chunk 76KB, 6 self-hosted woff2 fonts, no Google Fonts
 - 622/622 tests pass | tsc clean | build green
 
-### Phase 5 - v1.0 (only on Salim's word)
+### Phase 5 - v1.0 (only on the maintainer's word)
 - Merge decision, versioning, release engineering - a separate conversation
 
 ## Parallel-work safety (0.17.x patches on main)
@@ -82,7 +82,7 @@ overlay** that:
   layout components. Token phase touches exactly these - do it early, rebase often.
 - Rule: any component we sweep, we rebase first. No long-lived divergence.
 
-## Research workstreams (deliberate, per Salim's ask)
+## Research workstreams (deliberate, per the maintainer's ask)
 1. **glm-5.3-flash**: DESIGN.md authoring from the approved mockup + audit
 2. **deepseek-v4.1-flash**: token-migration strategy - the 104-file sweep plan,
    batch ordering, semantic-class naming, Tailwind config changes
@@ -93,5 +93,5 @@ overlay** that:
 
 ## Non-goals
 - No backend changes. No API changes. No new dependencies beyond fonts.
-- No push to origin, ever, without Salim's explicit approval.
+- No push to origin, ever, without the maintainer's explicit approval.
 - No merge to main until Phase 5.

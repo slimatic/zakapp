@@ -22,7 +22,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 # Resolve _login from THIS file's directory. It used to be an absolute path into
-# a different checkout (/home/chuwi_agent/zakapp/client/scripts), which is the
+# a different checkout (<repo>/client/scripts), which is the
 # sibling worktree of this one — so running the checker here silently imported
 # the other worktree's stale `_login.py` and none of the fixes in this file's
 # directory took effect. Same failure class as the hardcoded user id: an

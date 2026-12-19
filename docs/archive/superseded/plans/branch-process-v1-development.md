@@ -1,6 +1,6 @@
 # Branch Process — v1.0 development line and release isolation
 
-**Status:** EXECUTED 2026-09-24 (Salim approved the push in chat).
+**Status:** EXECUTED 2026-09-24 (the maintainer approved the push in chat).
 **Current:** `develop` on origin, 54 commits ahead of `main`; `main` untouched at `d99df7a4`.
 The push was preceded by a secret scan of the full 54-commit diff (no credentials; the only
 literal is the smoke-test user ID, an identifier rather than a key). The blanket pre-push
@@ -24,7 +24,7 @@ keep work off, nobody else can review it, and "what is going into the release" c
 answered by anyone but this machine. **The push is the step that creates the holden
 branch.** It is not the last step, it is the first.
 
-Standing directive still applies: the push needs Salim's explicit in-chat approval.
+Standing directive still applies: the push needs the maintainer's explicit in-chat approval.
 
 ## The finding that shapes the plan
 
@@ -59,7 +59,7 @@ develop        ●──●──●──●──●──●    v1.0 line; pu
 3. If `main` needs a production patch, branch `hotfix/<name>` **from `main`**, not from
    `develop`, and merge back to `main` by PR. Keep it small and independent of the
    tokens above, or it will not cherry-pick.
-4. `develop` merges into `main` only at release, via PR, when Salim approves.
+4. `develop` merges into `main` only at release, via PR, when the maintainer approves.
 5. A release being cut gets `release/vX.Y.Z` from the appropriate tip, as v0.17.0 did.
 
 **Cadence with the existing lunar process:** the lunar anchor still decides *when* a
@@ -88,7 +88,7 @@ exit 0
 The real protection is the GitHub branch protection rule already on `main` (PR + green
 CI required) — the hook is a local convenience, not the guarantee.
 
-## Open decisions for Salim
+## Open decisions for the maintainer
 
 1. Push `feature/v1-design-overhaul` to a new `develop` now? (main untouched)
 2. Rename it to `develop` first, or push as-is?
