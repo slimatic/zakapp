@@ -42,7 +42,6 @@ import methodologyRoutes from './routes/methodologies';
 import nisabYearRecordsRoutes from './routes/nisab-year-records';
 import feedbackRoutes from './routes/feedback';
 import adminRoutes from './routes/admin';
-import debugRoutes from './routes/debug';
 import assetAmountEventRoutes from './routes/asset-amount-events';
 import { Logger } from './utils/logger';
 import { initAutoMigration } from './startup/autoMigration';
@@ -235,10 +234,6 @@ app.use('/api/push', pushRoutes);
 // app.use('/api/admin/encryption', adminEncryptionRoutes); // Replaced by generic admin routes
 app.use('/api/admin', adminRoutes);
 
-// Mount development-only diagnostics
-if (process.env.NODE_ENV === 'development') {
-  app.use('/api/debug', debugRoutes);
-}
 app.use('/', nisabYearRecordsRoutes); // Feature 008: Nisab Year Records routes
 
 // Health check endpoint
