@@ -1,7 +1,7 @@
 # Migration Safety Audit — v0.11.0 (Muharram 1448)
 
 **Date**: 2026-06-26  
-**Auditor**: RIQ  
+**Auditor**: automated review
 **Scope**: All 7 Prisma migrations in `server/prisma/migrations/`
 
 ## Executive Summary

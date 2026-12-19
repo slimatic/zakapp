@@ -81,7 +81,7 @@ class Proxy(http.server.BaseHTTPRequestHandler):
     """
     Terminate TLS, forward to the plain vite preview over the loopback.
 
-    ponytail: minimal forwarding - no WebSocket upgrade and no chunked-request
+    minimal forwarding - no WebSocket upgrade and no chunked-request
     handling. The preview serves a built SPA over GET/POST, which this covers.
     Add upgrade handling only if HMR or a websocket feature is ever served here.
     """

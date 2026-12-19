@@ -4,8 +4,7 @@ ZakApp is a privacy-first, local-first zakat application. This file is the singl
 forward-looking plan. `CHANGELOG.md` records what shipped; `docs/RELEASE-CADENCE.md`
 records the release process and lunar anchors.
 
-**Current cycle:** Rajab 1448, target 2026-12-10.
-**Next:** Sha'ban 1448, target 2027-01-09; Ramadan 1448, target 2027-02-08.
+**Current cycle:** Rajab 1448.
 
 A release anchor starts preparation; it does not authorise shipping with a red suite
 or an untested upgrade path. Data safety outranks the date.
@@ -25,7 +24,7 @@ or an untested upgrade path. Data safety outranks the date.
 - `v1.0.2`, `v1.0.1` — Rabi al-Thani 1448 (2026-10-05)
 - `v1.0.0` — Nur and Qamar (2026-10-01)
 
-## Rajab 1448 — 2026-12-10 (current)
+## Rajab 1448 (current)
 
 *Goal: a thin, honest release of work already merged, and documentation that tells
 the truth.*
@@ -36,12 +35,12 @@ the truth.*
 - [x] **Docs truth pass**: rewrite `.github/workflows/README.md` to the four real
   workflows; correct the README version badge and hero; remove Next.js from
   `CONTRIBUTING.md`; replace the published production hostname examples with
-  placeholders; delete the retired agent-scaffolding record and prune the
+  placeholders; delete the retired planning notes and prune the
   superseded report layer.
 - [x] **Release log**: backfill v1.0.0–v1.3.2 and add the Ramadan and Shawwal
   anchors to `docs/RELEASE-CADENCE.md`.
 
-## Sha'ban 1448 — 2027-01-09
+## Sha'ban 1448
 
 *Goal: numbers a user can verify, and a smaller repository.*
 
@@ -67,7 +66,7 @@ the truth.*
   `project`, `archive`), governance files stay at the root, one index. Lower the
   doc-count gate in the same commit as the merge.
 
-## Ramadan 1448 — 2027-02-08
+## Ramadan 1448
 
 *Goal: Arabic-first, offline-capable, payment-ready before the month begins.*
 

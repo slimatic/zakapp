@@ -95,7 +95,7 @@ export function getNisabStandard(id: string | null | undefined): NisabStandard {
 }
 
 export const DEFAULT_NISAB_DATA: NisabData = {
-    // ponytail: static fallback prices, and they WILL be arbitrary the day they are
+    // static fallback prices, and they WILL be arbitrary the day they are
     // used — a price is only a fallback because no live rate was available, so it
     // is stale by construction. Kept in one place so at least the two values cannot
     // drift apart (gold was 65 here while the server logged 0.75 for silver against
