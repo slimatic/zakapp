@@ -1,7 +1,8 @@
 # v2 interface direction
 
-Status: working plan for the v2.0 experience workstream. The first slice is implemented
-on the `feature/v2-ui-ux` branch; `ROADMAP.md` lists the work packages and what remains.
+Status: working plan for the interface workstream, a minor release. The first slice is
+implemented on the `feature/v2-ui-ux` branch; `ROADMAP.md` lists the work packages and what
+remains.
 
 ## Positioning
 

@@ -91,35 +91,13 @@ proved, the feature is cut, not the test.
 - [ ] **Ramadan dashboard card**: due, paid, remaining and hawl status on one
   printable screen.
 
-## v2.0 — entry criteria, not a date
+## Interface workstream — minor release
 
-A major version is earned by a breaking change that cannot be expressed additively,
-not by a marketing calendar. All five gates must hold:
-
-1. **One calculation engine.** The client calculator and server engine consume one
-   canonical rule-set in `shared/`; a parity table covers every school, nisab basis
-   and debt-deduction scope. Server routes become adapters.
-2. **Versioned cryptography.** A `ZK2` envelope carries its algorithm, KDF
-   parameters and key identity; KDF parameters are stored per vault; `ZK1` remains
-   readable; a rekey drill has been run on a realistic vault and measured.
-3. **Legacy data closed out.** Pre-RxDB plaintext rows are drained, or an export
-   and cutover date is published. "Everything is encrypted" is never claimed for
-   rows that are not.
-4. **A justified break.** The breaking item cannot be additive; the additive
-   alternative was written down and rejected; a one-way migration exists with an
-   export the user can run first and a restore rehearsal on a production copy.
-5. **A safe runway.** Scope is frozen two lunar months before the tag; `1.x`
-   receives one further security release after the branch cut.
-
-Candidate headlines: `ZK2` envelope and KDF agility; one rule engine; retirement of
-the legacy plaintext tables. Household sharing is **not** a v2.0 candidate: it needs
-a multi-recipient key design, revocation and a threat model.
-
-### v2.0 experience workstream
-
-The interface is part of the release and is tracked here so design and engineering do not
-drift into two plans. Direction: [docs/plans/2026-12-18-v2-interface-direction.md](docs/plans/2026-12-18-v2-interface-direction.md).
-The first slice is implemented on `feature/v2-ui-ux`; remaining items are the next slices.
+User-visible and backward compatible: no stored format, API or migration change. It ships
+in a minor release, not as a v2.0 gate, and does not wait for the v2.0 cryptography and
+engine work. Target to be set after Ramadan; the first slice is implemented on
+`feature/v2-ui-ux`. Direction:
+[docs/plans/2026-12-18-v2-interface-direction.md](docs/plans/2026-12-18-v2-interface-direction.md).
 
 - [x] **Navigation and information architecture**: Home, Wealth, Zakat and Payments lead;
   Tools, Learn and You group the rest; the five-item mobile bar opens a grouped drawer;
@@ -144,6 +122,30 @@ The first slice is implemented on `feature/v2-ui-ux`; remaining items are the ne
 - [ ] **Home finish**: recent payments, and resumable setup progress on the checklist.
 - [ ] **Verification**: axe and viewport smoke at 320, 390, 768 and 1440 in both themes and
   RTL, wired into the browser checks.
+
+## v2.0 — entry criteria, not a date
+
+A major version is earned by a breaking change that cannot be expressed additively,
+not by a marketing calendar. All five gates must hold:
+
+1. **One calculation engine.** The client calculator and server engine consume one
+   canonical rule-set in `shared/`; a parity table covers every school, nisab basis
+   and debt-deduction scope. Server routes become adapters.
+2. **Versioned cryptography.** A `ZK2` envelope carries its algorithm, KDF
+   parameters and key identity; KDF parameters are stored per vault; `ZK1` remains
+   readable; a rekey drill has been run on a realistic vault and measured.
+3. **Legacy data closed out.** Pre-RxDB plaintext rows are drained, or an export
+   and cutover date is published. "Everything is encrypted" is never claimed for
+   rows that are not.
+4. **A justified break.** The breaking item cannot be additive; the additive
+   alternative was written down and rejected; a one-way migration exists with an
+   export the user can run first and a restore rehearsal on a production copy.
+5. **A safe runway.** Scope is frozen two lunar months before the tag; `1.x`
+   receives one further security release after the branch cut.
+
+Candidate headlines: `ZK2` envelope and KDF agility; one rule engine; retirement of
+the legacy plaintext tables. Household sharing is **not** a v2.0 candidate: it needs
+a multi-recipient key design, revocation and a threat model.
 
 ## Decisions
 
