@@ -202,7 +202,7 @@ export function useAssetRepository() {
                 source: 'local'
             });
         } catch (e) {
-            // ponytail: history is best-effort, an asset save must not fail on it.
+            // history is best-effort, an asset save must not fail on it.
             // Upgrade path: queue and retry if history loss ever matters more than availability.
             console.error('[useAssetRepository] Failed to record amount event', e);
         }
