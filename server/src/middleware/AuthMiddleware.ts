@@ -267,16 +267,6 @@ export class AuthMiddleware {
       return;
     }
 
-    // In test environment allow a simple header to act as admin (test-only bypass)
-    try {
-      if (process.env.NODE_ENV === 'test' && (req.headers['x-test-admin'] === '1' || req.headers['x-test-admin'] === 'true')) {
-        next();
-        return;
-      }
-    } catch (e) {
-      // ignore header parsing errors
-    }
-
     // Check user role from database
     try {
       // Use shared singleton

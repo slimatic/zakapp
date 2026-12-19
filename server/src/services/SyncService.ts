@@ -19,17 +19,25 @@ export class SyncService {
     private couchUser: string;
     private couchPass: string;
     private jwtSecret: string;
-    private authHeader: string;
     private _initialized: boolean = false;
 
     constructor() {
         this.couchDbUrl = process.env.COUCHDB_URL || 'http://couchdb:5984';
-        this.couchUser = process.env.COUCHDB_USER || 'admin';
-        this.couchPass = process.env.COUCHDB_PASSWORD || 'password';
+        this.couchUser = process.env.COUCHDB_USER || '';
+        this.couchPass = process.env.COUCHDB_PASSWORD || '';
         this.jwtSecret = process.env.COUCHDB_JWT_SECRET || '';
+    }
 
-        // Basic Auth header for Admin operations
-        this.authHeader = 'Basic ' + Buffer.from(`${this.couchUser}:${this.couchPass}`).toString('base64');
+    /**
+     * Basic auth header for admin operations. Built on use, so a deployment that
+     * forgot COUCHDB_PASSWORD fails with an error instead of reaching CouchDB with
+     * a default credential.
+     */
+    private get authHeader(): string {
+        if (!this.couchUser || !this.couchPass) {
+            throw new Error('COUCHDB_USER and COUCHDB_PASSWORD must be set');
+        }
+        return 'Basic ' + Buffer.from(`${this.couchUser}:${this.couchPass}`).toString('base64');
     }
 
     /**

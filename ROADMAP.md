@@ -252,8 +252,6 @@ Unscheduled work, with the decision or evidence it is waiting on.
   token version for revocation.
 - **Rate limiting and IP trust** — verify the client IP behind the edge proxy;
   key login by IP and account; add lockout and prune the limiter map.
-- **Database service access** — require authenticated access to the sync database with
-  a strong secret and no shipped default credentials.
 - **Origin matching** — use parsed hostname equality rather than substring or
   wildcard matching.
 - **Request limits** — default JSON to 1 MB; raise only on sync and import routes.
