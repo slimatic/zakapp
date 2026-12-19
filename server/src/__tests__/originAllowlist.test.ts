@@ -33,7 +33,7 @@ describe('isLocalDevOrigin', () => {
   it('does not accept lookalike hostnames', () => {
     expect(isLocalDevOrigin('https://localhost.evil.test')).toBe(false);
     expect(isLocalDevOrigin('https://127.0.0.1.evil.test')).toBe(false);
-    expect(isLocalDevOrigin('http://192.168.1.5:3000')).toBe(false);
+    expect(isLocalDevOrigin('http://10.0.0.5:3000')).toBe(false);
     expect(isLocalDevOrigin('not-a-url')).toBe(false);
   });
 });
