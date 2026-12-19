@@ -1,9 +1,9 @@
 # ZakApp v1.0 - Phase 6: Composition & Layout Overhaul
 
 **Branch:** `feature/v1-design-overhaul` (LOCAL ONLY - never pushed)
-**Status:** PLANNED - awaiting Salim's go
+**Status:** PLANNED - awaiting the maintainer's go
 **Author:** RIQ, 2026-09-24
-**Trigger (Salim, verbatim):** *"what are the UI changes we can make besides the theme card
+**Trigger (the maintainer, verbatim):** *"what are the UI changes we can make besides the theme card
 structure where things are at that would really impact the front end so that we can get to
 what the mockup looks like. Right now it looks nothing like a mock. The colors and the
 [theme] are close."*
@@ -124,7 +124,7 @@ bar slim (logo, theme toggle, notifications, avatar) as in the mockup.
 **Files:** `client/src/components/layout/Layout.tsx` (rewrite of the nav section),
 `Navigation.tsx`, `BottomNav.tsx`, new `Sidebar.tsx`.
 **Risk:** medium-high - touches every page's frame. Single commit, reviewable in isolation.
-**Note:** this is the change Salim will feel most; it should land second so it can be judged
+**Note:** this is the change the maintainer will feel most; it should land second so it can be judged
 on the existing pages before any content work.
 
 ### Batch 3 - Component vocabulary
@@ -158,7 +158,7 @@ hero), Payments, Nisab/Hawl, Settings (card grid), Analytics, Knowledge Hub.
 - No new dependencies. The moon-arc is inline SVG; no chart or icon library.
 - No emoji icons in the sidebar. The mockup used emoji as a build shortcut; the live app
   has SVG icons and we keep SVG for a professional finish.
-- No push, no merge. Local-only until Salim says otherwise.
+- No push, no merge. Local-only until the maintainer says otherwise.
 - No redesign of any flow the mockup did not cover.
 
 ## 5. What "done" looks like
@@ -178,7 +178,7 @@ Batches 1-3 are mechanical and fast. Batch 2 (shell) and batch 4 (dashboard + mo
 where the design work is. Batches 1-4 together get the app to *"this looks like the mockup"*;
 batch 5 is finishing work across the remaining pages.
 
-## 7. Open questions for Salim
+## 7. Open questions for the maintainer
 
 1. **Sidebar or keep the top navbar?** The mockup uses a sidebar. Moving to it is the single
    largest visual change and it touches every page. Confirm before batch 2.
