@@ -19,17 +19,25 @@ export class SyncService {
     private couchUser: string;
     private couchPass: string;
     private jwtSecret: string;
-    private authHeader: string;
     private _initialized: boolean = false;
 
     constructor() {
         this.couchDbUrl = process.env.COUCHDB_URL || 'http://couchdb:5984';
-        this.couchUser = process.env.COUCHDB_USER || 'admin';
-        this.couchPass = process.env.COUCHDB_PASSWORD || 'password';
+        this.couchUser = process.env.COUCHDB_USER || '';
+        this.couchPass = process.env.COUCHDB_PASSWORD || '';
         this.jwtSecret = process.env.COUCHDB_JWT_SECRET || '';
+    }
 
-        // Basic Auth header for Admin operations
-        this.authHeader = 'Basic ' + Buffer.from(`${this.couchUser}:${this.couchPass}`).toString('base64');
+    /**
+     * Basic auth header for admin operations. Built on use, so a deployment that
+     * forgot COUCHDB_PASSWORD fails with an error instead of reaching CouchDB with
+     * a default credential.
+     */
+    private get authHeader(): string {
+        if (!this.couchUser || !this.couchPass) {
+            throw new Error('COUCHDB_USER and COUCHDB_PASSWORD must be set');
+        }
+        return 'Basic ' + Buffer.from(`${this.couchUser}:${this.couchPass}`).toString('base64');
     }
 
     /**
@@ -175,28 +183,34 @@ export class SyncService {
                             headers: { 'Authorization': this.authHeader }
                         });
                         logger.info(`Created database: ${dbName}`);
-
-
-                        // Set security to allow BOTH the username and the role
-                        await axios.put(`${checkUrl}/_security`, {
-                            admins: { names: [], roles: [] },
-                            members: {
-                                names: [couchUsername],
-                                roles: [couchUsername]
-                            }
-                        }, {
-                            headers: {
-                                'Authorization': this.authHeader,
-                                'Content-Type': 'application/json'
-                            }
-                        });
                     } else {
                         throw checkErr;
                     }
                 }
-            } catch (err) {
-                logger.error(`Error ensuring database ${dbName}:`, err);
 
+                // Always assert per-user security, not only when the database is
+                // created. A database from an older build, or one whose first
+                // _security write failed, otherwise keeps CouchDB's default
+                // security object — and every account gets its own CouchDB
+                // credentials from /api/sync/token.
+                await axios.put(`${checkUrl}/_security`, {
+                    admins: { names: [], roles: [] },
+                    members: {
+                        names: [couchUsername],
+                        roles: [couchUsername]
+                    }
+                }, {
+                    headers: {
+                        'Authorization': this.authHeader,
+                        'Content-Type': 'application/json'
+                    }
+                });
+            } catch (err) {
+                // Surface it: sync without per-user security is a cross-account
+                // read, so a failure must not look like a successful provision.
+                const detail = err as { response?: { data?: unknown }; message?: string };
+                logger.error(`Error ensuring database ${dbName}:`, detail.response?.data || detail.message);
+                throw new Error(`Failed to secure CouchDB database ${dbName}`);
             }
         }
 

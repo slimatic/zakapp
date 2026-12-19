@@ -59,8 +59,8 @@ export default defineConfig(({ mode, isPreview }) => {
   // there is no useful "continue with a warning" branch; the message names the
   // exact command to run instead. The throw is deferred into the `preview` block
   // below, which vite only evaluates when it actually starts a preview server.
-  const PROD_API = 'http://192.0.2.20:3001';
-  const PROD_COUCHDB = 'http://192.0.2.20:5984';
+  const LOCAL_API = 'http://localhost:3001';
+  const LOCAL_COUCHDB = 'http://localhost:5984';
   const requireProxyTarget = (name: string, prodDefault: string): string => {
     if (!isPreview) return prodDefault;
     const value = process.env[name];
@@ -360,7 +360,7 @@ export default defineConfig(({ mode, isPreview }) => {
       allowedHosts: allowedHosts,
       proxy: {
         '/api': {
-          target: requireProxyTarget('VITE_PROXY_TARGET', PROD_API),
+          target: requireProxyTarget('VITE_PROXY_TARGET', LOCAL_API),
           changeOrigin: true,
           secure: false,
         },
@@ -371,7 +371,7 @@ export default defineConfig(({ mode, isPreview }) => {
         // "Decrypting vault..." with no error in the console. Same-origin proxy also
         // sidesteps CORS, which the :5984 backend does not allow from this origin.
         '/couchdb': {
-          target: requireProxyTarget('VITE_COUCHDB_TARGET', PROD_COUCHDB),
+          target: requireProxyTarget('VITE_COUCHDB_TARGET', LOCAL_COUCHDB),
           changeOrigin: true,
           secure: false,
           rewrite: (path: string) => path.replace(/^\/couchdb/, ''),

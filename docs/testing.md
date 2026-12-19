@@ -1,6 +1,6 @@
 # ZakApp Testing Guide
 
-## Philosophy (@qa)
+## Philosophy
 We adhere to a Zero-Tolerance Policy for regression. Tests must be strict, financial logic must be property-tested, and UI components must be accessible.
 
 ## The `test-utils` Helper

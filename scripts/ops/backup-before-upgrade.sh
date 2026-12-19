@@ -27,11 +27,11 @@ fi
 
 # 2. SQLite backend DB (via temporary alpine container mounting the volume)
 echo "==> Backing up backend_data (SQLite)..."
-RUN_DOCKER "docker run --rm -v appzakapporg_backend_data:/data:ro -v $BACKUP_DIR:/backup alpine tar czf /backup/zakapp-sqlite-$STAMP.tar.gz -C /data ."
+RUN_DOCKER "docker run --rm -v ${BACKEND_VOLUME:-zakapp_backend_data}:/data:ro -v $BACKUP_DIR:/backup alpine tar czf /backup/zakapp-sqlite-$STAMP.tar.gz -C /data ."
 
 # 3. CouchDB data
 echo "==> Backing up couchdb_data..."
-RUN_DOCKER "docker run --rm -v appzakapporg_couchdb_data:/data:ro -v $BACKUP_DIR:/backup alpine tar czf /backup/zakapp-couchdb-$STAMP.tar.gz -C /data ."
+RUN_DOCKER "docker run --rm -v ${COUCHDB_VOLUME:-zakapp_couchdb_data}:/data:ro -v $BACKUP_DIR:/backup alpine tar czf /backup/zakapp-couchdb-$STAMP.tar.gz -C /data ."
 
 # 4. Verify the SQLite backup is non-trivial in size
 SIZE=$(stat -c%s "$BACKUP_DIR/zakapp-sqlite-$STAMP.tar.gz" 2>/dev/null || echo 0)
@@ -43,7 +43,7 @@ fi
 echo "✅ Backups written to $BACKUP_DIR:"
 ls -lh "$BACKUP_DIR" | grep "$STAMP"
 # 5. Rotation — keep ONLY the latest backup set (rollback anchor).
-# Policy (the maintainer, 2026-09-12): one recent backup is enough for rollback; older
+# Policy: one recent backup is enough for rollback; older
 # sets are pruned so $BACKUP_DIR never grows unbounded. Files written by THIS
 # run are kept; zakapp-* files from previous runs are removed.
 keep_n=3  # newest config + sqlite + couchdb from this run

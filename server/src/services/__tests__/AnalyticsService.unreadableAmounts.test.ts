@@ -46,7 +46,7 @@ import { AnalyticsService } from '../../services/AnalyticsService';
 import { AnalyticsMetricModel } from '../../models/AnalyticsMetric';
 import { PaymentRecordModel } from '../../models/PaymentRecord';
 
-const KEY = 'test-encryption-key-for-analytics-service';
+const KEY = '22'.repeat(32); // 64 hex chars = 32 bytes
 const USER = 'user-1';
 const START = new Date('2024-01-01');
 const END = new Date('2024-12-31');

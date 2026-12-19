@@ -4,7 +4,7 @@ TLS front for the local ZakApp preview.
 
 WHY THIS EXISTS
     Browsers expose `crypto.subtle` only in a secure context. On
-    http://203.0.113.10:4173 (the Tailscale IP, not localhost) it is undefined,
+    http://<lan-or-tailnet-ip>:4173 (a non-local origin) it is undefined,
     so ZakApp cannot derive the vault key and sign-in is impossible. That is a
     browser rule, not a ZakApp bug.
 
@@ -30,6 +30,8 @@ Run:  python3 scripts/serve-preview-tls.py
 """
 from __future__ import annotations
 
+import os
+
 import http.server
 import ipaddress
 import socketserver
@@ -48,8 +50,9 @@ UPSTREAM_PORT = 4173
 LISTEN_PORT = 8443
 
 # SANs: every name the browser might be pointed at.
-DNS_NAMES = ["localhost", "preview-host", "preview.example.ts.net"]
-IP_NAMES = ["127.0.0.1", "203.0.113.10", "192.0.2.10"]
+# Override from the environment when the preview is reached by other names/IPs.
+DNS_NAMES = [n.strip() for n in os.environ.get("PREVIEW_DNS_NAMES", "localhost").split(",") if n.strip()]
+IP_NAMES = [n.strip() for n in os.environ.get("PREVIEW_IP_NAMES", "127.0.0.1").split(",") if n.strip()]
 
 
 def ensure_cert() -> None:
@@ -63,7 +66,7 @@ def ensure_cert() -> None:
     cmd = [
         "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
         "-keyout", str(KEY), "-out", str(CERT),
-        "-days", "825", "-subj", "/CN=preview.example.ts.net",
+        "-days", "825", "-subj", f"/CN={DNS_NAMES[0]}",
         "-addext", "subjectAltName=" + ",".join(san_parts),
         "-addext", "basicConstraints=CA:FALSE",
         "-addext", "keyUsage=digitalSignature,keyEncipherment",
@@ -78,7 +81,7 @@ class Proxy(http.server.BaseHTTPRequestHandler):
     """
     Terminate TLS, forward to the plain vite preview over the loopback.
 
-    ponytail: minimal forwarding - no WebSocket upgrade and no chunked-request
+    minimal forwarding - no WebSocket upgrade and no chunked-request
     handling. The preview serves a built SPA over GET/POST, which this covers.
     Add upgrade handling only if HMR or a websocket feature is ever served here.
     """
@@ -140,8 +143,8 @@ def main() -> int:
     with Server(("0.0.0.0", LISTEN_PORT), Proxy) as httpd:
         httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
         print(f"TLS front listening on https://0.0.0.0:{LISTEN_PORT} -> http://{UPSTREAM_HOST}:{UPSTREAM_PORT}")
-        print(f"  open: https://preview.example.ts.net:{LISTEN_PORT}/login")
-        print(f"  or:   https://203.0.113.10:{LISTEN_PORT}/login")
+        print(f"  open: https://{DNS_NAMES[0]}:{LISTEN_PORT}/login")
+        print(f"  or:   https://{IP_NAMES[-1]}:{LISTEN_PORT}/login")
         httpd.serve_forever()
     return 0
 
