@@ -17,7 +17,7 @@
 
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AuthProvider } from './contexts/AuthContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { PrivacyProvider } from './contexts/PrivacyContext';
 import { QueryProvider } from './services/queryClient';
 import { Login } from './components/auth/Login';
@@ -39,6 +39,13 @@ import UpdateNotification from './components/pwa/UpdateNotification';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { SkipLink } from './components/common/SkipLink';
 import { useSyncManager } from './hooks/useSyncManager';
+import { usePrefetchPrimaryRoutes } from './hooks/usePrefetchPrimaryRoutes';
+import {
+  loadDashboard,
+  loadAssetList,
+  loadNisabYearRecords,
+  loadPayments,
+} from './lib/routePrefetch';
 import { useMaintenanceMode } from './hooks/useMaintenanceMode';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { MotionConfig } from 'framer-motion';
@@ -63,11 +70,11 @@ import { MaintenancePage } from './pages/MaintenancePage';
  */
 
 // Core application pages - lazy loaded with context-aware skeletons
-const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const Dashboard = lazy(loadDashboard);
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage').then(m => ({ default: m.SettingsPage })));
 
 // Asset management pages
-const AssetList = lazy(() => import('./components/assets').then(m => ({ default: m.AssetList })));
+const AssetList = lazy(loadAssetList);
 const AssetFormPage = lazy(() => import('./components/assets').then(m => ({ default: m.AssetFormPage })));
 const AssetEditPage = lazy(() => import('./pages/assets/AssetEditPage').then(m => ({ default: m.AssetEditPage })));
 const AssetImportExport = lazy(() => import('./components/assets').then(m => ({ default: m.AssetImportExport })));
@@ -86,9 +93,9 @@ const KnowledgeHub = lazy(() => import('./pages/knowledge/KnowledgeHub').then(m 
 const DiagnosticsPage = lazy(() => import('./pages/DiagnosticsPage'));
 
 // Tracking & Analytics pages - lazy loaded for optimal performance
-const NisabYearRecordsPage = lazy(() => import('./pages/NisabYearRecordsPage').then(m => ({ default: m.NisabYearRecordsPage })));
+const NisabYearRecordsPage = lazy(loadNisabYearRecords);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
-const PaymentsPage = lazy(() => import('./pages/PaymentsPage').then(m => ({ default: m.PaymentsPage })));
+const PaymentsPage = lazy(loadPayments);
 const PaymentImportExport = lazy(() => import('./components/payments/PaymentImportExport').then(m => ({ default: m.PaymentImportExport })));
 const LiabilitiesPage = lazy(() => import('./pages/LiabilitiesPage').then(m => ({ default: m.LiabilitiesPage })));
 const SeederPage = lazy(() => import('./pages/SeederPage').then(m => ({ default: m.SeederPage })));
@@ -107,6 +114,17 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m 
 function SyncManager() {
   useSyncManager();
   return null; // This component only manages side effects
+}
+
+/**
+ * Warm the primary route chunks once the first screen is idle, so the first
+ * navigation between Home, Wealth, Zakat and Payments does not wait on a
+ * download. Signed-out visitors skip it.
+ */
+function RoutePrefetch() {
+  const { isAuthenticated } = useAuth();
+  usePrefetchPrimaryRoutes(isAuthenticated);
+  return null;
 }
 
 
@@ -148,6 +166,7 @@ function App() {
         <AuthProvider>
           <PrivacyProvider>
             <SyncManager />
+            <RoutePrefetch />
             <Router>
               <ErrorBoundary>
                 <div className="App">
