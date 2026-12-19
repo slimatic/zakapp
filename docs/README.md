@@ -79,6 +79,7 @@ For developers rather than operators: [CONTRIBUTING.md](../CONTRIBUTING.md),
 ## Project records
 
 - [../ROADMAP.md](../ROADMAP.md) — the single roadmap: shipped and open decisions.
+- [plans/2026-12-18-v2-interface-direction.md](plans/2026-12-18-v2-interface-direction.md) — v2.0 interface direction, obligation state and accent tokens.
 - [../CHANGELOG.md](../CHANGELOG.md) — what changed in each release.
 - [release-notes/v1.0.md](release-notes/v1.0.md), [release-notes/v1.0-audit.md](release-notes/v1.0-audit.md) — frozen release records.
 - [audit/migration-safety-v0.11.0.md](audit/migration-safety-v0.11.0.md) — the `P3005` evidence `UPGRADING.md` cites.

@@ -115,10 +115,51 @@ Candidate headlines: `ZK2` envelope and KDF agility; one rule engine; retirement
 the legacy plaintext tables. Household sharing is **not** a v2.0 candidate: it needs
 a multi-recipient key design, revocation and a threat model.
 
+### v2.0 experience workstream
+
+The interface is part of the release and is tracked here so design and engineering do not
+drift into two plans. Direction: [docs/plans/2026-12-18-v2-interface-direction.md](docs/plans/2026-12-18-v2-interface-direction.md).
+The first slice is implemented on `feature/v2-ui-ux`; remaining items are the next slices.
+
+- [x] **Navigation and information architecture**: Home, Wealth, Zakat and Payments lead;
+  Tools, Learn and You group the rest; the five-item mobile bar opens a grouped drawer;
+  the sidebar starts at 768px; operator entries stay out of non-admin navigation.
+- [x] **One obligation state**: hero, hawl chip and next-step card read one derived figure;
+  a recorded year keeps its stored amount; unknown is not zero; the dashboard shows a
+  setup checklist instead of an auto-redirect.
+- [x] **Onboarding basics**: main landmark, h1, progressbar semantics, Back on every step,
+  a styled skip dialog, and the canonical engine on the final step.
+- [x] **Accent and theme tokens**: burgundy primary and focus ring in Nur (`#660033`) and a
+  lifted burgundy in Qamar, with gold kept as the brand role there; warning tokens stay
+  amber; contrast is checked per surface.
+- [x] **Trust copy and source guards**: accurate "encrypted on your device before sync"
+  wording in auth, privacy, help and migration; a source check rejects banned claims;
+  English and Arabic key parity is enforced.
+- [x] **Dead presentation code**: legacy colour ramps, the dark-mode retrofit, the
+  background sync module, History and unused UI primitives removed.
+- [ ] **Finish the remaining primary screens** to the same system: Payments, Zakat year
+  records with the calculation receipt, Calculator, Settings and the footer.
+- [ ] **Route chunk prefetch** for the primary destinations after the first screen settles,
+  so the first navigation does not wait on a download.
+- [ ] **Home finish**: recent payments, and resumable setup progress on the checklist.
+- [ ] **Verification**: axe and viewport smoke at 320, 390, 768 and 1440 in both themes and
+  RTL, wired into the browser checks.
+
 ## Decisions
 
 These were open in the previous roadmap. The decision is recorded here so the same
 question is not reopened by accident.
+
+### Interface direction and accent
+
+**Decision:** the interface is a zakat-first record, not a wealth-management dashboard.
+One obligation state feeds the hero, the hawl chip and the next move; unknown is never
+shown as zero; an empty account gets a setup checklist, not a redirect. The accent is a
+token pair, not a component colour: Nur uses burgundy `#660033` for `--primary` and
+`--ring`, Qamar uses a lifted burgundy with a separate lighter ring and keeps gold as its
+brand colour, `--chart-2` follows the accent, and warning tokens stay amber. Trust copy
+states what the code does. The full direction is in
+[docs/plans/2026-12-18-v2-interface-direction.md](docs/plans/2026-12-18-v2-interface-direction.md).
 
 ### Nisab grams
 
