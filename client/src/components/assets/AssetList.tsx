@@ -28,6 +28,7 @@ import { Money } from '../ui/Money';
 import { useFxRates } from '../../services/apiHooks';
 import { useDisplayCurrency } from '../../hooks/useDisplayCurrency';
 import { normalizeAssetsToCurrency, FxRates } from '../../utils/currencyNormalization';
+import { WealthTabs } from '../common/WealthTabs';
 
 /**
  * Assets page, composed like the mockup's assets page:
@@ -89,7 +90,7 @@ export const AssetList: React.FC = () => {
   const fxRatesQuery = useFxRates();
   const fxRates = fxRatesQuery?.data?.data?.rates as FxRates | undefined;
 
-  const { totalAssets, estimatedZakat } = useMemo(() => {
+  const { totalAssets, zakatableValue } = useMemo(() => {
     // Issue #310 (round 4): normalize mixed currencies before summing.
     const normalized = normalizeAssetsToCurrency(assets, userCurrency, fxRates);
     const total = normalized.reduce((sum, asset) => sum + (asset.value || 0), 0);
@@ -97,7 +98,7 @@ export const AssetList: React.FC = () => {
       const zVal = getAssetZakatableValue(asset, methodology);
       return sum + zVal;
     }, 0);
-    return { totalAssets: total, estimatedZakat: zakatable * 0.025 };
+    return { totalAssets: total, zakatableValue: zakatable };
   }, [assets, methodology, userCurrency, fxRates]);
 
   const visible = useMemo(() => {
@@ -112,10 +113,10 @@ export const AssetList: React.FC = () => {
   return (
     <div className="space-y-5">
       {/* Page head */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground">
-            Assets
+          <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Wealth
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
             Everything you own that counts toward zakat.
@@ -126,6 +127,8 @@ export const AssetList: React.FC = () => {
         </Button>
       </div>
 
+      <WealthTabs />
+
       {/* Summary strip */}
       {assets.length > 0 && (
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
@@ -134,8 +137,8 @@ export const AssetList: React.FC = () => {
             <Money value={totalAssets} currency={userCurrency} size="lg" className="mt-0.5" />
           </div>
           <div className="bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Estimated zakat</p>
-            <Money value={estimatedZakat} currency={userCurrency} size="lg" tone="success" className="mt-0.5" />
+            <p className="text-xs text-muted-foreground">Zakatable value</p>
+            <Money value={zakatableValue} currency={userCurrency} size="lg" className="mt-0.5" />
           </div>
           <div className="col-span-2 bg-card px-4 py-3 sm:col-span-1">
             <p className="text-xs text-muted-foreground">Assets</p>

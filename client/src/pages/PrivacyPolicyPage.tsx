@@ -75,8 +75,8 @@ export const PrivacyPolicyPage: React.FC = () => {
                         need to see your numbers.
                     </li>
                     <li>
-                        <strong className="font-semibold text-foreground">End-to-end encryption.</strong>{' '}
-                        Your data is encrypted before syncing to our servers.
+                        <strong className="font-semibold text-foreground">Encrypted on your device.</strong>{' '}
+                        Your records are encrypted before they sync to your server. Legacy rows created before this upgrade may still be stored unencrypted until migrated.
                     </li>
                 </ul>
             </section>
@@ -90,9 +90,7 @@ export const PrivacyPolicyPage: React.FC = () => {
                     <li>Session data for security purposes</li>
                 </ul>
                 <p className="mt-4 text-sm text-foreground/80">
-                    Your detailed financial data — assets, payments, calculations — remains{' '}
-                    <strong className="font-semibold text-foreground">local only</strong> unless you
-                    explicitly enable cloud sync.
+                    When you are signed in, your records (assets, liabilities, payments, settings) sync to your instance's database after being encrypted on your device. Calculations run on this device; the server stores ciphertext for records created in this version.
                 </p>
             </section>
 

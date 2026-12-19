@@ -91,29 +91,16 @@ describe('DashboardActionCards — #310 currency consistency', () => {
     render(
       <MemoryRouter>
         <DashboardActionCards
-          assets={assets}
-          activeNisabRecord={
-            {
-              id: '1',
-              userId: 'u1',
-              year: 2024,
-              startDate: '2024-01-01',
-              endDate: '2024-12-31',
-              nisabBasis: 'GOLD',
-              nisabValue: 5000,
-              isActive: true,
-              isCompleted: false,
-              createdAt: '2024-01-01T00:00:00Z',
-              updatedAt: '2024-01-01T00:00:00Z',
-            } as never
-          }
-          payments={[] as never}
+          hasAssets
+          activeNisabRecord={{ id: '1', nisabBasis: 'GOLD' }}
+          zakatDue={5_000_000}
+          paid={0}
         />
       </MemoryRouter>,
     );
 
-    // 2.5% of 200,000,000 = 5,000,000 IDR owed. Previously this sentence read
-    // "You have Zakat owed: $5,000,000.00 remaining...".
+    // The canonical engine says 5,000,000 IDR is due for this year. The card
+    // must format the remainder in the user's currency, never in plain USD.
     const text = document.body.textContent || '';
     expect(text).toContain('You have Zakat owed');
     expect(text).not.toContain('$');

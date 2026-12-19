@@ -26,10 +26,10 @@ import { SyncIndicator } from '../SyncIndicator';
 import { ThemeToggle } from './ThemeToggle';
 import { Logo } from '../common/Logo';
 import { Footer } from './Footer';
+import { isNavActive } from '../../utils/navActive';
 import {
   LayoutDashboard,
   Wallet,
-  CreditCard,
   Moon,
   Calculator,
   Banknote,
@@ -48,41 +48,47 @@ interface LayoutProps {
 interface NavItem {
   name: string;
   href: string;
+  icon: React.ReactNode;
+}
+
+interface NavDef {
+  labelKey: string;
+  href: string;
   icon: LucideIcon;
 }
 
 /**
- * Sidebar navigation, grouped the way the mockup groups it: the daily work
- * first, then LEARN, then YOU. A persistent sidebar means the user can always
- * see where they are instead of opening a dropdown to find out.
+ * Sidebar navigation grouped by the job: the record first, then tools, then
+ * learn and you. Labels resolve through common.nav.* so Arabic is translated.
  */
-const MAIN_NAV: NavItem[] = [
-  { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Assets', href: '/assets', icon: Wallet },
-  { name: 'Liabilities', href: '/liabilities', icon: CreditCard },
-  { name: 'Hawl', href: '/nisab-records', icon: Moon },
-  { name: 'Calculator', href: '/calculator', icon: Calculator },
-  { name: 'Payments', href: '/payments', icon: Banknote },
-  { name: 'Analytics', href: '/analytics', icon: BarChart3 }
+const MAIN_NAV: NavDef[] = [
+  { labelKey: 'nav.home', href: '/dashboard', icon: LayoutDashboard },
+  { labelKey: 'nav.wealth', href: '/assets', icon: Wallet },
+  { labelKey: 'nav.zakat', href: '/nisab-records', icon: Moon },
+  { labelKey: 'nav.payments', href: '/payments', icon: Banknote }
 ];
 
-const LEARN_NAV: NavItem[] = [
-  { name: 'Knowledge Hub', href: '/learn', icon: BookOpen }
+const TOOLS_NAV: NavDef[] = [
+  { labelKey: 'nav.calculator', href: '/calculator', icon: Calculator },
+  { labelKey: 'nav.analytics', href: '/analytics', icon: BarChart3 }
 ];
 
-const YOU_NAV: NavItem[] = [
-  { name: 'Settings', href: '/settings', icon: Settings },
-  { name: 'Diagnostics', href: '/diagnostics', icon: Wrench },
-  { name: 'Admin', href: '/admin', icon: KeyRound }
+const LEARN_NAV: NavDef[] = [
+  { labelKey: 'nav.knowledgeHub', href: '/learn', icon: BookOpen }
+];
+
+const YOU_NAV: NavDef[] = [
+  { labelKey: 'nav.settings', href: '/settings', icon: Settings }
+];
+
+/** Operator-only entries, added to YOU_NAV when the user is an admin. */
+const ADMIN_NAV: NavDef[] = [
+  { labelKey: 'nav.diagnostics', href: '/diagnostics', icon: Wrench },
+  { labelKey: 'nav.admin', href: '/admin', icon: KeyRound }
 ];
 
 /** Mobile tab bar: the four screens that matter on a phone, plus More. */
-const MOBILE_TABS: NavItem[] = [
-  { name: 'Home', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'Assets', href: '/assets', icon: Wallet },
-  { name: 'Hawl', href: '/nisab-records', icon: Moon },
-  { name: 'Pay', href: '/payments', icon: Banknote }
-];
+const MOBILE_TABS: NavDef[] = MAIN_NAV;
 
 export const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { t: tCommon } = useTranslation('common');
@@ -107,13 +113,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     await logout();
   };
 
-  const isActive = (href: string) => {
-    // Nisab records have a legacy alias route.
-    if (href === '/nisab-records') {
-      return location.pathname === '/nisab-records' || location.pathname.startsWith('/nisab-year-records');
-    }
-    return location.pathname === href;
-  };
+  const isActive = (href: string) => isNavActive(location.pathname, href);
 
   // Close the user menu when clicking outside.
   useEffect(() => {
@@ -135,9 +135,26 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
   };
 
-  const renderNavList = (items: NavItem[]) =>
-    items.map(({ name, href, icon: Icon }) => {
+  const youNav = user?.isAdmin ? [...YOU_NAV, ...ADMIN_NAV] : YOU_NAV;
+
+  const toNavItems = (items: NavDef[]): NavItem[] =>
+    items.map(({ labelKey, href, icon: Icon }) => ({
+      name: tCommon(labelKey),
+      href,
+      icon: <Icon className="h-5 w-5" />
+    }));
+
+  const navSections = [
+    { label: tCommon('nav.record'), items: toNavItems(MAIN_NAV) },
+    { label: tCommon('nav.tools'), items: toNavItems(TOOLS_NAV) },
+    { label: tCommon('nav.learn'), items: toNavItems(LEARN_NAV) },
+    { label: tCommon('nav.you'), items: toNavItems(youNav) }
+  ];
+
+  const renderNavList = (items: NavDef[]) =>
+    items.map(({ labelKey, href, icon: Icon }) => {
       const active = isActive(href);
+      const label = tCommon(labelKey);
       return (
         <Link
           key={href}
@@ -150,7 +167,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           }`}
         >
           <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-          <span className="truncate">{tCommon(name)}</span>
+          <span className="truncate">{label}</span>
         </Link>
       );
     });
@@ -162,12 +179,12 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* ── Top bar ───────────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-border bg-card">
-        <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
-          <Link to="/dashboard" className="flex min-h-11 items-center gap-2.5" aria-label={tCommon('a11y.brandHome')}>
+        <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          <Link to="/dashboard" className="flex min-h-11 items-center gap-2 sm:gap-2.5" aria-label={tCommon('a11y.brandHome')}>
             <Logo className="h-8 w-8" />
             <span className="font-heading text-lg font-semibold text-secondary">ZakApp</span>
             <span
-              className="font-arabic text-xl leading-none text-foreground/80 translate-y-[1px]"
+              className="hidden font-arabic text-xl leading-none text-foreground/80 translate-y-[1px] sm:inline"
               aria-hidden="true"
             >
               زكاة
@@ -209,16 +226,8 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
 
           {/* Mobile menu trigger (sidebar is hidden below lg) */}
-          <div className="lg:hidden">
-            <MobileNav
-              items={[...MAIN_NAV, ...LEARN_NAV, ...YOU_NAV].map(({ name, href, icon: Icon }) => ({
-                name,
-                href,
-                icon: <Icon className="h-5 w-5" />
-              }))}
-              isOpen={isMobileMenuOpen}
-              onOpenChange={setIsMobileMenuOpen}
-            />
+          <div className="md:hidden">
+            <MobileNav items={toNavItems(MAIN_NAV)} sections={navSections} isOpen={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen} />
           </div>
 
           {/* User menu */}
@@ -305,10 +314,15 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
       {/* ── Shell: sidebar + page ─────────────────────────────────────────── */}
       <div className="mx-auto flex w-full max-w-[1400px]">
         <nav
-          className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-e border-border bg-card px-3 py-4 lg:block"
+          className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto border-e border-border bg-card px-3 py-4 md:block xl:w-60"
           aria-label={tCommon('a11y.mainNavigation')}
         >
           <div className="space-y-1">{renderNavList(MAIN_NAV)}</div>
+
+          <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {tCommon('nav.tools')}
+          </p>
+          <div className="space-y-1">{renderNavList(TOOLS_NAV)}</div>
 
           <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {tCommon('nav.learn')}
@@ -318,27 +332,20 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
           <p className="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             {tCommon('nav.you')}
           </p>
-          <div className="space-y-1">{renderNavList(YOU_NAV)}</div>
+          <div className="space-y-1">{renderNavList(youNav)}</div>
         </nav>
 
         <main
           id="main-content"
-          className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 lg:pb-8"
+          className="flex min-w-0 flex-1 flex-col px-4 pb-24 pt-5 sm:px-6 md:pb-8"
           role="main"
         >
-          {children}
+          <div className="flex-1">{children}</div>
           <Footer />
         </main>
       </div>
 
-      <BottomNav
-        items={MOBILE_TABS.map(({ name, href, icon: Icon }) => ({
-          name: tCommon(name),
-          href,
-          icon: <Icon className="h-6 w-6" />
-        }))}
-        onMoreClick={() => setIsMobileMenuOpen(true)}
-      />
+      <BottomNav items={toNavItems(MOBILE_TABS)} onMoreClick={() => setIsMobileMenuOpen(true)} menuOpen={isMobileMenuOpen} />
     </div>
   );
 };

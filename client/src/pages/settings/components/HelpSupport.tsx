@@ -109,8 +109,7 @@ export const HelpSupport = () => {
                                 <div className="mt-3 text-sm text-muted-foreground pb-2">
                                     <p className="font-semibold text-danger mb-1">No.</p>
                                     <p>
-                                        ZakApp is a <strong>Zero-Knowledge</strong> platform. Your password IS your encryption key.
-                                        We do not store it, so we cannot reset it. If you lose your password, your data is permanently locked.
+                                        Your password derives your encryption key on this device. The server stores a password verifier, not your password, and cannot reset it. If you lose your password, your encrypted records stay locked.
                                     </p>
                                 </div>
                             </details>
@@ -128,9 +127,7 @@ export const HelpSupport = () => {
                                 </summary>
                                 <div className="mt-3 text-sm text-muted-foreground pb-2">
                                     <p>
-                                        Only if you use Sync. Even then, the server only stores <strong>encrypted blobs</strong>.
-                                        It cannot read your account balances, gold holdings, or net worth.
-                                        Everything is decrypted locally on your device.
+                                        Records are encrypted on your device before they sync to your instance's database. The server stores <strong>ciphertext</strong> for those records, not readable balances. Legacy rows saved before the encrypted format may still be plaintext until migrated.
                                     </p>
                                 </div>
                             </details>

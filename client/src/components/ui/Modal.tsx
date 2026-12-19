@@ -19,6 +19,7 @@ import React, { Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { clsx } from 'clsx';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
 
 interface ModalProps {
   isOpen: boolean;
@@ -37,6 +38,8 @@ export const Modal: React.FC<ModalProps> = ({
   size = 'md',
   showCloseButton = true,
 }) => {
+  const { t } = useTranslation('common');
+
   const sizeClasses = {
     sm: 'max-w-md',
     md: 'max-w-lg',
@@ -78,7 +81,7 @@ export const Modal: React.FC<ModalProps> = ({
                   <div className="flex items-center justify-between mb-4">
                     {title && (
                       <Dialog.Title
-                        as="h3"
+                        as="h2"
                         className="text-lg font-medium leading-6 text-card-foreground"
                       >
                         {title}
@@ -90,7 +93,7 @@ export const Modal: React.FC<ModalProps> = ({
                         className="rounded-md bg-transparent text-muted-foreground hover:text-card-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                         onClick={onClose}
                       >
-                        <span className="sr-only">Close</span>
+                        <span className="sr-only">{t('a11y.close')}</span>
                         <XMarkIcon className="h-6 w-6" aria-hidden="true" />
                       </button>
                     )}

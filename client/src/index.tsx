@@ -24,7 +24,6 @@ import App from './App';
 import './i18n'; // i18n foundation (#338)
 import reportWebVitals from './reportWebVitals';
 import { initPerformanceMonitoring } from './utils/performance';
-import { initializeBackgroundSync } from './utils/backgroundSync';
 
 // Apply the persisted theme BEFORE first paint. useTheme() consumers only
 // exist inside the authed Layout, so pre-auth screens (Login, Create Vault)
@@ -65,9 +64,6 @@ root.render(
 
 // Initialize Core Web Vitals monitoring
 initPerformanceMonitoring();
-
-// Initialize background sync for offline requests
-initializeBackgroundSync();
 
 // Register the service worker (#383).
 // NOTE: registered once. This block previously appeared twice, so the worker

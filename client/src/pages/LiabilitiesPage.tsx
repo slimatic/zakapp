@@ -27,6 +27,7 @@ import { useFxRates } from '../services/apiHooks';
 import { useDisplayCurrency } from '../hooks/useDisplayCurrency';
 import { sumLiabilitiesInCurrency, FxRates } from '../utils/currencyNormalization';
 import { formatCurrency as formatInCurrency } from '../utils/formatters';
+import { WealthTabs } from '../components/common/WealthTabs';
 
 export const LiabilitiesPage: React.FC = () => {
     const { liabilities, isLoading, error } = useLiabilityRepository();
@@ -61,7 +62,8 @@ export const LiabilitiesPage: React.FC = () => {
     if (error) {
         return (
             <div className="space-y-6">
-                <h1 className="text-3xl font-heading font-bold text-foreground leading-tight">Liabilities</h1>
+                <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Wealth</h1>
+                <WealthTabs />
                 <div className="rounded-lg border border-danger/30 bg-danger-soft p-6 text-center" role="alert">
                     <p className="text-danger font-medium">We couldn't load your liabilities.</p>
                     <p className="text-sm text-danger/90 mt-1">{error.message || 'An unexpected database error occurred.'} Your data stays safely on this device — try reloading the page.</p>
@@ -89,8 +91,8 @@ export const LiabilitiesPage: React.FC = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-heading font-bold text-foreground leading-tight">
-                        Liabilities
+                    <h1 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                        Wealth
                     </h1>
                     <p className="mt-1 text-muted-foreground max-w-2xl">
                         Track your short-term and long-term debts. Deductible liabilities will be automatically calculated for Zakat.
@@ -102,6 +104,8 @@ export const LiabilitiesPage: React.FC = () => {
                     </Button>
                 </div>
             </div>
+
+            <WealthTabs />
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

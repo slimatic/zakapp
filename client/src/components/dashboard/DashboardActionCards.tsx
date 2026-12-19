@@ -18,296 +18,190 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { paymentAmountInBase } from '../../utils/formatters';
-import type { Asset, ZakatPayment } from '../../types';
-import type { NisabYearRecord } from '../../types/nisabYearRecord';
+import { Wallet, CalendarRange, HandCoins, CheckCircle2, RefreshCcw } from 'lucide-react';
 import { useDisplayCurrency } from '../../hooks/useDisplayCurrency';
 
+/**
+ * The single next-step card on the dashboard.
+ *
+ * It no longer calculates anything: the dashboard passes the canonical
+ * obligation state (zakat due, paid, remaining) so this card cannot disagree
+ * with the hero figure or the hawl chip.
+ */
 export interface DashboardActionCardsProps {
-  assets: Asset[];
-  activeNisabRecord: NisabYearRecord | null;
-  payments: (ZakatPayment | { amount?: number })[];
+  hasAssets: boolean;
+  activeNisabRecord: { id?: string; hijriYear?: string | number | null; [key: string]: unknown } | null;
+  /** Canonical zakat due for the active year, or null when not determinable. */
+  zakatDue: number | null;
+  /** Payments recorded against the active year. */
+  paid: number;
+  nisabUnavailable?: boolean;
+  onRetryNisab?: () => void;
 }
 
-/**
- * DashboardActionCards Component - "Next Best Action" cards
- * 
- * Displays contextual action cards based on user's current state:
- * - No assets → Show "Add Assets" card
- * - No active nisab year → Show "Start Nisab Year" card  
- * - Owed zakat > paid → Show "Make Payment" card
- * - Otherwise → Show summary/analytics cards
- * 
- * @param assets - User's assets
- * @param activeNisabRecord - Current active nisab year record
- * @param payments - Payment history
- */
 export const DashboardActionCards: React.FC<DashboardActionCardsProps> = ({
-  assets,
+  hasAssets,
   activeNisabRecord,
-  payments,
+  zakatDue,
+  paid,
+  nisabUnavailable = false,
+  onRetryNisab,
 }) => {
   const { t } = useTranslation('dashboard');
   const { formatCurrency } = useDisplayCurrency();
-  const hasAssets = assets.length > 0;
-  const hasActiveRecord = activeNisabRecord !== null;
-  
-  // Calculate if zakat is owed but not fully paid
-  const calculateZakatStatus = () => {
-    if (!activeNisabRecord) return { owed: 0, paid: 0, needsPayment: false };
-    
-    const totalAssets = assets.reduce((sum, asset) => sum + (asset.value || 0), 0);
-    const nisabRate = 0.025; // 2.5%
-    const owed = activeNisabRecord && typeof activeNisabRecord.zakatAmount === 'number'
-      ? activeNisabRecord.zakatAmount
-      : totalAssets * nisabRate;
-    const paid = payments.reduce((sum, payment) => sum + paymentAmountInBase(payment), 0);
-    
-    return {
-      owed,
-      paid,
-      needsPayment: owed > paid,
-    };
-  };
-  
-  const { owed: zakatOwed, paid: zakatPaid, needsPayment } = calculateZakatStatus();
-  
-  // Determine which card to show based on state
-  const renderPrimaryCard = () => {
-    // Priority 1: No assets
-    if (!hasAssets) {
-      return (
-        <ActionCard
-          variant="primary"
-          title={t('actions.addFirstAssetTitle')}
-          description={t('actions.addFirstAssetBody')}
-          icon={
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-          }
-          href="/assets/new"
-          label={t('actions.addAssetLabel')}
-        />
-      );
-    }
-    
-    // Priority 2: No active nisab year record
-    if (!hasActiveRecord) {
-      return (
-        <ActionCard
-          variant="warning"
-          title={t('actions.startTrackingTitle')}
-          description={t('actions.startTrackingBody')}
-          icon={
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          }
-          href="/nisab-records"
-          label={t('actions.createRecordLabel')}
-        />
-      );
-    }
-    
-    // Priority 3: Zakat payment due
-    if (needsPayment && zakatOwed > zakatPaid) {
-      const remaining = zakatOwed - zakatPaid;
-      const remainingText = formatCurrency(remaining);
-      return (
-        <ActionCard
-          variant="urgent"
-          title={t('actions.paymentDueTitle')}
-          description={t('actions.paymentDueBody', { amount: remainingText })}
-          icon={
-            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2.5S10.343 13 12 13s3 .895 3 2.5S13.657 18 12 18s-3-.895-3-2.5S10.343 13 12 13zm0-6a1 1 0 110 2 1 1 0 010-2z" />
-            </svg>
-          }
-          href="/payments"
-          label={t('actions.makePaymentLabel')}
-        />
-      );
-    }
-    
-    // Default: Show summary/analytics card
+  const remaining = zakatDue !== null ? Math.max(0, zakatDue - paid) : null;
+
+  if (nisabUnavailable) {
     return (
-      <div className="bg-success-soft rounded-lg border border-success/30 p-6">
-        <div className="flex items-start gap-4">
-          <div className="p-3 bg-success-soft rounded-lg text-success">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-          </div>
-          <div className="flex-1">
-            <h3 className="text-lg font-bold text-foreground mb-2">
-              {t('actions.wealthAtGlance')}
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4">
-              <StatItem
-                label={t('actions.statTotalAssets')}
-                value={assets.length.toString()}
-              />
-              <StatItem
-                label={t('actions.statActiveRecord')}
-                // The record carries no `year` field, so this read always printed
-                // N/A while the hawl card beside it showed the year in progress.
-                value={String(activeNisabRecord?.hijriYear ?? activeNisabRecord?.gregorianYear ?? 'N/A')}
-              />
-              <StatItem
-                label={t('actions.statPaymentsMade')}
-                value={payments.length.toString()}
-              />
-              <StatItem
-                label={t('actions.statTrackingStatus')}
-                // Was hard-coded to "Active", including on the empty dashboard
-                // this card exists to guide.
-                value={hasActiveRecord ? t('actions.statusActive') : '—'}
-                className="text-success font-semibold"
-              />
-            </div>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                to="/assets"
-                className="inline-flex items-center text-sm font-medium text-success hover:text-success/80 hover:underline"
-              >
-                {t('viewAllAssets')}
-                <svg className="w-4 h-4 ms-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-              <Link
-                to="/payments"
-                className="inline-flex items-center text-sm font-medium text-success hover:text-success/80 hover:underline"
-              >
-                {t('actions.paymentHistory')}
-                <svg className="w-4 h-4 ms-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ActionCard
+        variant="warning"
+        icon={<RefreshCcw className="h-5 w-5" />}
+        title={t('actions.nisabUnavailableTitle')}
+        description={t('actions.nisabUnavailableBody')}
+        label={t('actions.retry')}
+        onAction={onRetryNisab}
+      />
     );
-  };
-  
+  }
+
+  if (!hasAssets && !activeNisabRecord) {
+    return (
+      <ActionCard
+        variant="primary"
+        icon={<Wallet className="h-5 w-5" />}
+        title={t('actions.addFirstAssetTitle')}
+        description={t('actions.addFirstAssetBody')}
+        label={t('actions.addAssetLabel')}
+        href="/assets/new"
+      />
+    );
+  }
+
+  if (!activeNisabRecord) {
+    return (
+      <ActionCard
+        variant="warning"
+        icon={<CalendarRange className="h-5 w-5" />}
+        title={t('actions.startTrackingTitle')}
+        description={t('actions.startTrackingBody')}
+        label={t('actions.createRecordLabel')}
+        href="/nisab-records"
+      />
+    );
+  }
+
+  if (zakatDue === null || remaining === null) {
+    return (
+      <ActionCard
+        variant="warning"
+        icon={<CalendarRange className="h-5 w-5" />}
+        title={t('actions.checkZakatTitle')}
+        description={t('actions.checkZakatBody')}
+        label={t('hero.calculateNow')}
+        href="/calculator"
+      />
+    );
+  }
+
+  if (remaining > 0) {
+    return (
+      <ActionCard
+        variant="urgent"
+        icon={<HandCoins className="h-5 w-5" />}
+        title={t('actions.paymentDueTitle')}
+        description={t('actions.paymentDueBody', { amount: formatCurrency(remaining) })}
+        label={t('actions.makePaymentLabel')}
+        href="/payments"
+      />
+    );
+  }
+
+  if (zakatDue === 0 && paid === 0) {
+    return (
+      <ActionCard
+        variant="success"
+        icon={<CheckCircle2 className="h-5 w-5" />}
+        title={t('actions.noZakatDueTitle')}
+        description={t('actions.noZakatDueBody')}
+        label={t('actions.reviewYearLabel')}
+        href="/nisab-records"
+      />
+    );
+  }
+
   return (
-    <div className="space-y-4" data-testid="dashboard-action-cards">
-      {renderPrimaryCard()}
-    </div>
+    <ActionCard
+      variant="success"
+      icon={<CheckCircle2 className="h-5 w-5" />}
+      title={t('actions.paymentsRecordedTitle')}
+      description={t('actions.paymentsRecordedBody', { amount: formatCurrency(paid) })}
+      label={t('actions.paymentHistory')}
+      href="/payments"
+    />
   );
 };
 
-/**
- * Individual Action Card Component
- * 
- * Reusable card UI for action prompts with different variants
- */
 interface ActionCardProps {
   variant: 'primary' | 'warning' | 'urgent' | 'success';
   title: string;
   description: string;
   icon: React.ReactNode;
-  href: string;
   label: string;
+  href?: string;
+  onAction?: () => void;
 }
+
+const ICON_TONES = {
+  primary: 'bg-accent text-secondary',
+  warning: 'bg-warn-soft text-warn-strong',
+  urgent: 'bg-danger-soft text-danger',
+  success: 'bg-success-soft text-success',
+} as const;
 
 const ActionCard: React.FC<ActionCardProps> = ({
   variant,
   title,
   description,
   icon,
-  href,
   label,
+  href,
+  onAction,
 }) => {
-  const variantStyles = {
-    primary: {
-      bg: 'bg-accent',
-      border: 'border-border',
-      iconBg: 'bg-accent',
-      iconColor: 'text-secondary',
-      titleColor: 'text-secondary',
-      descColor: 'text-secondary',
-      buttonBg: 'bg-secondary hover:bg-secondary/90 focus:ring-ring', buttonFg: 'text-secondary-foreground',
-    },
-    warning: {
-      bg: 'bg-warn-soft',
-      border: 'border-warn/30',
-      iconBg: 'bg-warn-soft',
-      iconColor: 'text-warn-strong',
-      titleColor: 'text-warn-strong',
-      descColor: 'text-warn-strong',
-      buttonBg: 'bg-warn hover:bg-warn-strong focus:ring-warn', buttonFg: 'text-primary-foreground',
-    },
-    urgent: {
-      bg: 'bg-danger-soft',
-      border: 'border-danger/30',
-      iconBg: 'bg-danger-soft',
-      iconColor: 'text-danger',
-      titleColor: 'text-danger',
-      descColor: 'text-danger',
-      buttonBg: 'bg-danger hover:bg-danger/90 focus:ring-danger', buttonFg: 'text-danger-foreground',
-    },
-    success: {
-      bg: 'bg-success-soft',
-      border: 'border-success/30',
-      iconBg: 'bg-success-soft',
-      iconColor: 'text-success',
-      titleColor: 'text-success',
-      descColor: 'text-success',
-      buttonBg: 'bg-success hover:bg-success/90 focus:ring-success', buttonFg: 'text-success-foreground',
-    },
-  };
-  
-  const styles = variantStyles[variant];
-  
+  const ctaClass =
+    variant === 'success'
+      ? 'inline-flex min-h-[44px] items-center text-sm font-medium text-secondary underline-offset-2 hover:underline'
+      : 'inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+
   return (
-    <div className={`${styles.bg} rounded-lg border-2 ${styles.border} p-4 sm:p-6 shadow-sm transition-shadow hover:shadow-md`}>
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-        {/* Icon */}
-        <div className={`${styles.iconBg} rounded-lg p-3 ${styles.iconColor} flex-shrink-0`}>
+    <div
+      className="rounded-lg border border-border bg-card p-4 shadow-elev-1 sm:p-5"
+      data-testid="dashboard-action-cards"
+    >
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${ICON_TONES[variant]}`}
+          aria-hidden="true"
+        >
           {icon}
         </div>
-        
-        {/* Content */}
+
         <div className="flex-1">
-          <h3 className={`${styles.titleColor} text-lg font-bold mb-1`}>
-            {title}
-          </h3>
-          <p className={`${styles.descColor} text-sm mb-3`}>
-            {description}
-          </p>
-          
-          {/* Action Button */}
-          <Link
-            to={href}
-            className={`${styles.buttonBg} inline-flex items-center justify-center px-4 py-2 text-sm font-medium ${styles.buttonFg} rounded-md shadow-sm transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 min-h-[44px]`}
-            data-testid={`action-card-${variant}`}
-          >
-            {label}
-            <svg className="ms-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </Link>
+          <h2 className="text-base font-semibold text-foreground sm:text-lg">{title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+
+          <div className="mt-3">
+            {href ? (
+              <Link to={href} className={ctaClass} data-testid={`action-card-${variant}`}>
+                {label}
+              </Link>
+            ) : (
+              <button type="button" onClick={onAction} className={ctaClass} data-testid={`action-card-${variant}`}>
+                {label}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
-
-/**
- * Summary Stat Item Component
- */
-const StatItem: React.FC<{
-  label: string;
-  value: string;
-  className?: string;
-}> = ({ label, value, className }) => (
-  <div className="text-center sm:text-start">
-    <dt className="text-xs text-muted-foreground uppercase tracking-wide">{label}</dt>
-    <dd className={`mt-1 text-lg font-semibold text-foreground ${className || ''}`}>
-      {value}
-    </dd>
-  </div>
-);

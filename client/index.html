@@ -5,8 +5,8 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#4f46e5" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1B3A2F" />
     <meta name="description"
         content="ZakApp - Privacy-first Islamic Zakat calculator with comprehensive asset management and yearly tracking" />
     <script>
@@ -65,10 +65,13 @@
             // Fallback for other critical errors
             // Only show if the React App hasn't mounted or has crashed completely
             if (!document.getElementById('root') || document.getElementById('root').innerHTML === '') {
-                 document.body.innerHTML = '<div style="color:red; padding:20px;">' +
-                '<h1>Critical Error</h1>' +
-                '<pre>' + message + '\n' + (error ? error.stack : '') + '</pre>' +
-                '</div>';
+                 var box = document.createElement('div');
+                 box.style.cssText = 'color:red; padding:20px;';
+                 var h = document.createElement('h1'); h.textContent = 'Critical Error';
+                 var pre = document.createElement('pre');
+                 pre.textContent = message + '\n' + (error && error.stack ? error.stack : '');
+                 box.appendChild(h); box.appendChild(pre);
+                 document.body.replaceChildren(box);
             }
         };
 

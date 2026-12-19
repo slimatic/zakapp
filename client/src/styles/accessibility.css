@@ -34,12 +34,7 @@
 }
 
 /* Focus Indicators - Visible keyboard focus for all interactive elements */
-/* Remove default browser outline and replace with custom ring */
-*:focus {
-  outline: none;
-}
-
-/* Custom focus ring with high contrast (4.5:1 ratio for UI components) */
+/* Custom focus ring using the design-system --ring token */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -50,27 +45,23 @@ select:focus-visible,
 [role="link"]:focus-visible,
 [role="menuitem"]:focus-visible,
 [role="tab"]:focus-visible {
-  outline: 2px solid #16a34a;
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
   border-radius: 4px;
 }
 
-/* Focus ring for dark backgrounds */
-.dark a:focus-visible,
-.dark button:focus-visible,
-.dark input:focus-visible,
-.dark textarea:focus-visible,
-.dark select:focus-visible,
-.dark [tabindex]:not([tabindex="-1"]):focus-visible {
-  outline: 2px solid #4ade80;
+/* Ensure fields always show the ring even when a component sets outline-none */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
 }
 
 /* Focus within - for containers that have focused children */
 .focus-within:focus-within {
-  outline: 2px solid #4f46e5;
+  outline: 2px solid hsl(var(--ring));
   outline-offset: 2px;
 }
 
@@ -156,7 +147,7 @@ select:focus-visible,
 /* Loading states - accessible spinner */
 .loading-spinner {
   border: 3px solid rgba(0, 0, 0, 0.1);
-  border-left-color: #4f46e5;
+  border-left-color: hsl(var(--ring));
   border-radius: 50%;
   width: 24px;
   height: 24px;
@@ -172,7 +163,7 @@ select:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .loading-spinner {
     animation: none;
-    border-left-color: #4f46e5;
+    border-left-color: hsl(var(--ring));
     opacity: 0.6;
   }
 }
