@@ -49,6 +49,7 @@ REPO = CLIENT.parent
 # banned bytes itself.
 _H = "her" + "mes"
 _ALIAS = "wak" + "il"
+_OWNER = "sal" + "im"
 _PATTERNS = [
     ("working alias", r"\b" + _ALIAS + r"\b"),
     (
@@ -63,6 +64,16 @@ _PATTERNS = [
         "automation-instruction note",
         r"for " + _H + r"\s*:|execute task" + "-by-" + "task",
     ),
+    ("personal name", r"\b" + _OWNER + r"\b"),
+]
+
+# Code and config only: documentation legitimately shows RFC1918 examples, example
+# home paths and placeholder hostnames. These patterns catch a real local path,
+# a real private address or an internal hostname baked into code.
+_CODE_PATTERNS = [
+    ("local filesystem path", r"/home/[a-z][a-z0-9_-]*/"),
+    ("internal tailnet host", r"[a-z0-9-]+\.tail[0-9a-f]+\.ts\.net\b"),
+    ("private LAN address", r"\b192\.168\.\d{1,3}\.\d{1,3}\b"),
 ]
 
 # Byte-coincidences inside binary artifacts are not documentation leaks.
@@ -108,13 +119,15 @@ def main() -> int:
         except OSError:
             continue
         scanned += 1
-        for label, pattern in _PATTERNS:
+        doc_like = p.suffix.lower() in {".md", ".txt"} or p.name.endswith(".example")
+        patterns = _PATTERNS if doc_like else _PATTERNS + _CODE_PATTERNS
+        for label, pattern in patterns:
             for m in re.finditer(pattern, text, flags=re.IGNORECASE):
                 line_no = text.count("\n", 0, m.start()) + 1
                 line = text.splitlines()[line_no - 1].strip()[:90]
                 hits.append((f, line_no, label, line))
 
-    print(f"  scanned {scanned} tracked files for {len(_PATTERNS)} pattern groups")
+    print(f"  scanned {scanned} tracked files for {len(_PATTERNS) + len(_CODE_PATTERNS)} pattern groups")
     if scanned == 0:
         print("  FAIL  every candidate was skipped - the scan examined nothing")
         return 1

@@ -643,14 +643,11 @@ sudo nano /etc/logrotate.d/zakapp
 
 ## Feature 008: Nisab Year Record Migration
 
-Feature 008's migration procedure has been moved to
-[docs/archive/superseded/FEATURE_008_MIGRATION.md](archive/superseded/FEATURE_008_MIGRATION.md).
-
-A current install does not need it: `docker compose up` runs the `migrations`
-service automatically, and the non-Docker path is handled by
-`server/src/startup/autoMigration.ts`. The archived document is still the right
-reference if you are deploying a build that predates the Nisab Year Record schema,
-or if you need its rollback steps.
+A current install does not need a manual procedure: `docker compose up` runs the
+`migrations` service automatically, and the non-Docker path is handled by
+`server/src/startup/autoMigration.ts`. If you are deploying a build that predates the
+Nisab Year Record schema, the old Feature 008 procedure and its rollback steps are in
+git history (see `docs/archive/README.md`).
 
 ## Troubleshooting
 

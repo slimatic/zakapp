@@ -21,6 +21,7 @@ import { EncryptionService } from './EncryptionService';
 import { emailService } from './EmailService';
 import { logger } from '../utils/logger';
 import { getEncryptionKey } from '../config/security';
+import { isReservedAdminEmail } from '../utils/adminAllowlist';
 import bcrypt from 'bcryptjs';
 import { sqliteAdapter } from '../config/prismaAdapter';
 
@@ -158,14 +159,7 @@ export class UserService {
           });
           if (clash) throw new Error('That email address is already in use');
 
-          // `ADMIN_EMAILS` is an allowlist of addresses, not of user rows. Claiming
-          // one of those addresses through this endpoint would grant admin without
-          // any user ever registering it.
-          const adminEmails = (process.env.ADMIN_EMAILS || '')
-            .split(',')
-            .map((entry) => entry.trim().toLowerCase())
-            .filter(Boolean);
-          if (adminEmails.includes(normalized)) {
+          if (isReservedAdminEmail(normalized)) {
             throw new Error('That address is reserved');
           }
 

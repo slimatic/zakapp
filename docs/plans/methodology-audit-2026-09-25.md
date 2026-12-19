@@ -6,7 +6,7 @@ below was read directly; the extraction run is recorded but not trusted.
 
 > **This document does not rule on fiqh.** It records what the code asserts, what it cites,
 > and where those disagree. Any question of religious obligation routes to a named human
-> scholar of the owner's own choosing — the app records questions rather than answering
+> scholar of the maintainer's own choosing — the app records questions rather than answering
 > them and carries no scholarly endorsement of its own. Nothing here is a fatwa, and
 > nothing here should be read as one.
 

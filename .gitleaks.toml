@@ -13,8 +13,6 @@
     '''test-metals-api-key''',
     '''test-encryption-key-123456789012''',
     '''12345678901234567890123456789012''',
-    # Allow example JWT tokens in docs
-    '''eyJ[A-Za-z0-9_-]*\.eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*''',
     # Allow placeholder secrets in examples
     '''YOUR_(SECRET|KEY|TOKEN|PASSWORD)_(HERE|GOES_HERE)''',
     '''\*\*\*\*\*\*\*\*\*\*''',
@@ -23,13 +21,6 @@
 
   # Allow specific files/paths
   paths = [
-    '''\.md$''',
-    '''\.MD$''',
-    '''DEVELOPMENT_SETUP\.md$''',
-    '''SELF-HOSTING\.md$''',
-    '''ROADMAP\.md$''',
-    '''docker\/README.*\.md$''',
-    '''docs\/''',
     '''\.env\.example$''',
     '''\.env\..*\.example$''',
     '''\.env\..*\.template$''',

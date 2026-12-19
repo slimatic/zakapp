@@ -450,6 +450,17 @@ export const authService = {
         localStorage.removeItem('refreshToken');
         setAuthToken(null);
 
+        // The service worker keeps every /api response for 7 days under this
+        // cache; without this the next person on a shared device can still read
+        // the account's payloads offline. Fire-and-forget: never gates logout.
+        if (typeof caches !== 'undefined') {
+            caches.keys()
+                .then(keys => Promise.all(
+                    keys.filter(k => k === 'zakapp-api').map(k => caches.delete(k))
+                ))
+                .catch(() => { /* cache teardown is best-effort */ });
+        }
+
         // Closing the DB is cleanup, not a gate: it can wait on an in-progress
         // database creation (`closeDb` awaits it), and a logged-out client must
         // not be held hostage by that. Destroying the handle matters less than
