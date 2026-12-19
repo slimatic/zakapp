@@ -72,8 +72,7 @@ For developers rather than operators: [CONTRIBUTING.md](../CONTRIBUTING.md),
 - [zakat-calculation-methodologies-research.md](zakat-calculation-methodologies-research.md) — the research behind the rule-sets.
 - [zakat-research-bibliography.md](zakat-research-bibliography.md) — the sources cited.
 - [plans/methodology-audit-2026-09-25.md](plans/methodology-audit-2026-09-25.md) — open fiqh decisions.
-- [plans/2026-09-04-madhab-ruling-transparency.md](plans/2026-09-04-madhab-ruling-transparency.md) — transparency plan.
-- [superpowers/specs/2026-09-04-madhab-ruling-transparency-design.md](superpowers/specs/2026-09-04-madhab-ruling-transparency-design.md) — its design.
+- [specs/2026-09-04-madhab-ruling-transparency-design.md](specs/2026-09-04-madhab-ruling-transparency-design.md) — its design.
 
 ## Project records
 

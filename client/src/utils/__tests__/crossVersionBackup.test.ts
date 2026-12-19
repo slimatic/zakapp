@@ -52,14 +52,14 @@ const v017Export = {
   },
   assets: [
     {
-      id: '21041083-4cc8-4f66-b76e-8ba0b9bb8d17', userId: 'cmjvgcwfj0000qm3hdbkv5ygp',
+      id: '21041083-4cc8-4f66-b76e-8ba0b9bb8d17', userId: 'cktestfixture000000000001',
       name: 'Bank Account', type: 'BANK_ACCOUNT', value: 1500000, currency: 'IDR',
       description: '', acquisitionDate: '2015-09-05T00:00:00.000Z',
       createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
       isActive: true, isPassiveInvestment: false, isRestrictedAccount: false, calculationModifier: 1,
     },
     {
-      id: '6fa9606c-b979-4da1-b39c-9dbd5161cc76', userId: 'cmjvgcwfj0000qm3hdbkv5ygp',
+      id: '6fa9606c-b979-4da1-b39c-9dbd5161cc76', userId: 'cktestfixture000000000001',
       name: 'Retirement', type: 'RETIREMENT', value: 87500.25, currency: 'IDR',
       description: '', acquisitionDate: '2026-09-20T00:00:00.000Z',
       createdAt: '2026-09-20T00:00:00.000Z', updatedAt: '2026-09-20T00:00:00.000Z',
@@ -68,7 +68,7 @@ const v017Export = {
   ],
   liabilities: [
     {
-      id: 'l1', userId: 'cmjvgcwfj0000qm3hdbkv5ygp', name: 'Card', type: 'short_term',
+      id: 'l1', userId: 'cktestfixture000000000001', name: 'Card', type: 'short_term',
       amount: 4321.99, currency: 'USD', description: '', isActive: true,
       dueDate: '2026-12-01T00:00:00.000Z', creditor: 'Bank', notes: '',
       createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z',
@@ -76,7 +76,7 @@ const v017Export = {
   ],
   nisabRecords: [
     {
-      id: '12409bec-cef0-4cfe-aebf-b9b4c45b9452', userId: 'cmjvgcwfj0000qm3hdbkv5ygp',
+      id: '12409bec-cef0-4cfe-aebf-b9b4c45b9452', userId: 'cktestfixture000000000001',
       hawlStartDate: '2026-09-12T16:35:01.552Z', hawlCompletionDate: '2027-09-01T16:35:01.552Z',
       hijriYear: 1448, nisabBasis: 'GOLD', totalWealth: 1587500.25, zakatableWealth: 1540000.11,
       zakatAmount: 38500, currency: 'IDR', status: 'DRAFT',
@@ -85,7 +85,7 @@ const v017Export = {
   ],
   payments: [
     {
-      id: 'p1', userId: 'cmjvgcwfj0000qm3hdbkv5ygp', snapshotId: '12409bec-cef0-4cfe-aebf-b9b4c45b9452',
+      id: 'p1', userId: 'cktestfixture000000000001', snapshotId: '12409bec-cef0-4cfe-aebf-b9b4c45b9452',
       amount: 2500.5, currency: 'USD', paymentDate: '2026-09-01T00:00:00.000Z',
       recipientName: 'Masjid', recipientType: 'organization', recipientCategory: 'fakir',
       paymentMethod: 'cash', status: 'recorded', exchangeRate: 1,
@@ -94,7 +94,7 @@ const v017Export = {
   ],
   // Production never decrypts these, so they arrive as ciphertext.
   settings: {
-    id: 'cmjvgcwfj0000qm3hdbkv5ygp',
+    id: 'cktestfixture000000000001',
     profileName: 'ZK1:aBcD1234efGh:9xY8zW7vU6tS5rQ4pO3nM2lK1jI0hG9fE8dC7bA6',
     firstName: 'ZK1:qQ11wW22:ZZyyXXwwVVuuTTssRRqqPPooNNmmLLkkJJiiHHggFF',
     lastName: 'ZK1:zZ99yY88:MMnnBBvvCCxxZZaaSSddFFggHHjjKKllPPooIIuuYYtt',
@@ -169,7 +169,7 @@ describe('v0.17.0 production export -> v1.0 import', () => {
     const assets = MigrationService.adaptAssets(v017Export.assets, 'brand-new-user');
     expect(assets.every(a => a.userId === 'brand-new-user')).toBe(true);
     // The v0.17.0 userId must not leak through.
-    expect(assets.some(a => a.userId === 'cmjvgcwfj0000qm3hdbkv5ygp')).toBe(false);
+    expect(assets.some(a => a.userId === 'cktestfixture000000000001')).toBe(false);
   });
 
   it('an empty collection does not abort the whole import', () => {
