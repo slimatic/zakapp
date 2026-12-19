@@ -95,8 +95,7 @@ proved, the feature is cut, not the test.
 
 User-visible and backward compatible: no stored format, API or migration change. It ships
 in a minor release, not as a v2.0 gate, and does not wait for the v2.0 cryptography and
-engine work. Target to be set after Ramadan; the first slice is implemented on
-`feature/v2-ui-ux`. Direction:
+engine work. Target to be set after Ramadan; the first slice is implemented. Direction:
 [docs/plans/2026-12-18-v2-interface-direction.md](docs/plans/2026-12-18-v2-interface-direction.md).
 
 - [x] **Navigation and information architecture**: Home, Wealth, Zakat and Payments lead;
@@ -107,9 +106,9 @@ engine work. Target to be set after Ramadan; the first slice is implemented on
   setup checklist instead of an auto-redirect.
 - [x] **Onboarding basics**: main landmark, h1, progressbar semantics, Back on every step,
   a styled skip dialog, and the canonical engine on the final step.
-- [x] **Accent and theme tokens**: burgundy primary and focus ring in Nur (`#660033`) and a
-  lifted burgundy in Qamar, with gold kept as the brand role there; warning tokens stay
-  amber; contrast is checked per surface.
+- [x] **Accent and theme tokens**: warm burgundy primary and focus ring in Nur (`#6F2537`,
+  tuned from `#660033`) and a lifted burgundy in Qamar, with gold kept as the brand role
+  there; warning tokens stay amber; contrast is checked per surface.
 - [x] **Trust copy and source guards**: accurate "encrypted on your device before sync"
   wording in auth, privacy, help and migration; a source check rejects banned claims;
   English and Arabic key parity is enforced.
@@ -157,7 +156,7 @@ question is not reopened by accident.
 **Decision:** the interface is a zakat-first record, not a wealth-management dashboard.
 One obligation state feeds the hero, the hawl chip and the next move; unknown is never
 shown as zero; an empty account gets a setup checklist, not a redirect. The accent is a
-token pair, not a component colour: Nur uses burgundy `#660033` for `--primary` and
+token pair, not a component colour: Nur uses warm burgundy `#6F2537` for `--primary` and
 `--ring`, Qamar uses a lifted burgundy with a separate lighter ring and keeps gold as its
 brand colour, `--chart-2` follows the accent, and warning tokens stay amber. Trust copy
 states what the code does. The full direction is in

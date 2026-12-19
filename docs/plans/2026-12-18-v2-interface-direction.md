@@ -1,8 +1,7 @@
 # v2 interface direction
 
-Status: working plan for the interface workstream, a minor release. The first slice is
-implemented on the `feature/v2-ui-ux` branch; `ROADMAP.md` lists the work packages and what
-remains.
+Status: working plan for the interface workstream, a minor release. `ROADMAP.md` lists the
+work packages and what remains.
 
 ## Positioning
 
@@ -65,9 +64,10 @@ The Nur (light) and Qamar (dark) token layers live in `client/src/index.css`.
 
 - **Brand:** deep forest green is the light brand colour (headings, active navigation).
   In Qamar, manuscript gold takes the brand and secondary role.
-- **Accent:** burgundy. Nur uses `#660033` for `--primary` and `--ring`; Qamar uses a lifted
-  burgundy `hsl(335 44% 46%)` with white text and a separate lighter focus ring so it
-  clears 3:1 on both the page background and cards. `--chart-2` follows the accent.
+- **Accent:** warm burgundy, tuned from `#660033` toward the cream and forest palette. Nur
+  uses `hsl(345 50% 29%)` (`#6F2537`) for `--primary` and `--ring`; Qamar uses
+  `hsl(345 40% 48%)` (`#AB4962`) with white text and a lighter `hsl(345 42% 55%)` focus
+  ring so it clears 3:1 on both the page background and cards. `--chart-2` follows.
 - **Rationed slots:** primary calls to action, the zakat-due figure, the hawl moon marker,
   the logo's Arabic mark and focus rings. Links use the brand colour.
 - **Warnings stay amber** (`--warn` tokens). Danger keeps its own brighter red so a due
@@ -96,7 +96,6 @@ content security policy and the v2.0 cryptography and engine gates in `ROADMAP.m
 
 ## Mobile
 
-The installable PWA is the current mobile surface. A WebView wrapper was rejected as a
-browser shell rather than an app. A future native client must let the user point it at
-any self-hosted instance by entering its URL and that instance's own credentials; it is
-not part of the v2.0 scope.
+The installable PWA is the current mobile surface. A native client, if pursued, must let
+the user point it at any self-hosted instance by entering its URL and that instance's own
+credentials; it is not part of this workstream.
