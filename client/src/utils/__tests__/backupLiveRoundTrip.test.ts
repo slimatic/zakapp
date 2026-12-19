@@ -16,7 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { MigrationService } from '../../services/migrationService';
 import { findEncryptedLeaks, requireImportedAmount } from '../parseDecimal';
 
-const COUCH = process.env.ZAK_COUCH_URL || 'http://192.0.2.20:5984';
+const COUCH = process.env.ZAK_COUCH_URL || 'http://127.0.0.1:5984';
 const AUTH = process.env.ZAK_COUCH_AUTH || '';
 const ACCT = process.env.ZAK_TEST_ACCOUNT || '';
 
