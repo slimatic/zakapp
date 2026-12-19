@@ -33,14 +33,14 @@ Phase 3.16 is the **final phase** of Feature 003 implementation. It consists of 
 
 **Backend:**
 ```bash
-cd /home/lunareclipse/zakapp/server
+cd /home/user/zakapp/server
 npm run dev
 # Should start on http://localhost:5000
 ```
 
 **Frontend:**
 ```bash
-cd /home/lunareclipse/zakapp/client
+cd /home/user/zakapp/client
 npm run dev
 # Should start on http://localhost:3000
 ```
@@ -49,7 +49,7 @@ npm run dev
 
 ```bash
 # Check database exists and has migrations applied
-cd /home/lunareclipse/zakapp/server
+cd /home/user/zakapp/server
 npx prisma migrate status
 
 # If needed, apply migrations
@@ -135,7 +135,7 @@ Prepare realistic test data for multiple years:
 **Database Validation:**
 ```bash
 # Check snapshot exists (encrypted data)
-cd /home/lunareclipse/zakapp/server
+cd /home/user/zakapp/server
 npx ts-node -e "
 import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
@@ -658,7 +658,7 @@ head -n 5 zakapp-historical-data.csv
 **Background Jobs Check:**
 ```bash
 # Check reminder generation job logs
-cd /home/lunareclipse/zakapp/server
+cd /home/user/zakapp/server
 grep "ReminderService" logs/app.log | tail -20
 
 # Verify reminders in database
@@ -977,7 +977,7 @@ Create `PHASE_3.16_COMPLETE.md` with full validation results.
 ### 3. Commit Changes
 
 ```bash
-cd /home/lunareclipse/zakapp
+cd /home/user/zakapp
 git add specs/003-tracking-analytics/tasks.md
 git add PHASE_3.16_COMPLETE.md
 git add MANUAL_TESTING_GUIDE.md
@@ -1017,7 +1017,7 @@ If you encounter issues during manual testing:
 1. **Check logs:**
    ```bash
    # Backend logs
-   cd /home/lunareclipse/zakapp/server
+   cd /home/user/zakapp/server
    tail -f logs/app.log
    
    # Frontend console
@@ -1026,7 +1026,7 @@ If you encounter issues during manual testing:
 
 2. **Check database:**
    ```bash
-   cd /home/lunareclipse/zakapp/server
+   cd /home/user/zakapp/server
    npx prisma studio
    # Opens GUI at http://localhost:5555
    ```
@@ -1034,11 +1034,11 @@ If you encounter issues during manual testing:
 3. **Restart services:**
    ```bash
    # Backend
-   cd /home/lunareclipse/zakapp/server
+   cd /home/user/zakapp/server
    npm run dev
    
    # Frontend
-   cd /home/lunareclipse/zakapp/client
+   cd /home/user/zakapp/client
    npm run dev
    ```
 

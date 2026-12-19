@@ -184,8 +184,8 @@ public edge is Cloudflare.
   migration, never before.
 - Run the existing `VaultRekey` path as a measured drill before calling it a
   migration tool.
-- Verify the origin's TLS hybrid group (`X25519MLKEM768`) and pin the Caddy image;
-  do not leave `tls internal { on_demand }` as the production answer.
+- Verify the origin's TLS hybrid group (`X25519MLKEM768`) and pin the reverse-proxy
+  image; do not leave internal on-demand certificates as the production answer.
 - Make `npm audit --omit=dev --audit-level=high` and the CodeQL analyze step
   blocking before v2.0; keep dev-dependency findings report-only.
 
@@ -209,10 +209,10 @@ Unscheduled work, with the decision or evidence it is waiting on.
   during migration.
 - **Session tokens** — move refresh tokens to httpOnly cookies and add a durable
   token version for revocation.
-- **Rate limiting and IP trust** — verify the client IP behind Cloudflare/Caddy;
+- **Rate limiting and IP trust** — verify the client IP behind the edge proxy;
   key login by IP and account; add lockout and prune the limiter map.
-- **CouchDB access** — require a strong secret and authenticated access to `/db`;
-  no default credentials.
+- **Database service access** — require authenticated access to the sync database with
+  a strong secret and no shipped default credentials.
 - **Origin matching** — use parsed hostname equality rather than substring or
   wildcard matching.
 - **Request limits** — default JSON to 1 MB; raise only on sync and import routes.

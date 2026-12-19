@@ -65,7 +65,7 @@ sudo dpkg -i google-chrome-stable_current_amd64.deb
 sudo apt-get install -f  # Fix dependencies
 
 # Then retry frontend tests
-cd /home/lunareclipse/zakapp/performance-tests
+cd /home/user/zakapp/performance-tests
 ./run-frontend-lighthouse.sh
 ```
 
@@ -95,7 +95,7 @@ if (process.env.LOAD_TESTING === 'true') {
 #### 3. Complete Authenticated Endpoint Tests
 After adjusting rate limits:
 ```bash
-cd /home/lunareclipse/zakapp/performance-tests
+cd /home/user/zakapp/performance-tests
 LOAD_TESTING=true ./run-api-load-tests.sh
 ```
 
@@ -264,7 +264,7 @@ echo "Ready for Phase 2 - Production Environment Setup"
 
 # If choosing Option B (Complete all tests first):
 sudo apt install chromium-browser -y
-cd /home/lunareclipse/zakapp/performance-tests
+cd /home/user/zakapp/performance-tests
 ./run-frontend-lighthouse.sh
 
 # If choosing Option C (Deploy with monitoring):
