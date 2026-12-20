@@ -115,7 +115,7 @@ engine work. Target to be set after Ramadan; the first slice is implemented. Dir
   background sync module, History and unused UI primitives removed.
 - [ ] **Finish the remaining primary screens** to the same system: Payments, Zakat year
   records with the calculation receipt, Calculator, Settings and the footer.
-- [ ] **Route chunk prefetch** for the primary destinations after the first screen settles,
+- [x] **Route chunk prefetch** for the primary destinations after the first screen settles,
   so the first navigation does not wait on a download.
 - [ ] **Home finish**: recent payments, and resumable setup progress on the checklist.
 - [ ] **Verification**: axe and viewport smoke at 320, 390, 768 and 1440 in both themes and
