@@ -647,7 +647,7 @@ A current install does not need a manual procedure: `docker compose up` runs the
 `migrations` service automatically, and the non-Docker path is handled by
 `server/src/startup/autoMigration.ts`. If you are deploying a build that predates the
 Nisab Year Record schema, the old Feature 008 procedure and its rollback steps are in
-git history (see `docs/archive/README.md`).
+git history.
 
 ## Troubleshooting
 

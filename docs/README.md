@@ -81,14 +81,13 @@ For developers rather than operators: [CONTRIBUTING.md](../CONTRIBUTING.md),
 - [../CHANGELOG.md](../CHANGELOG.md) — what changed in each release.
 - [release-notes/v1.0.md](release-notes/v1.0.md), [release-notes/v1.0-audit.md](release-notes/v1.0-audit.md) — frozen release records.
 - [audit/migration-safety-v0.11.0.md](audit/migration-safety-v0.11.0.md) — the `P3005` evidence `UPGRADING.md` cites.
-- [archive/README.md](archive/README.md) — the policy: superseded documents are removed, not kept.
 
 ## Contributing to documentation
 
 1. **One home per topic.** If a document already covers it, extend that document.
 2. **List it here.** A live document that is not reachable from this index fails CI.
 3. **Delete, don't accumulate.** A superseded document is removed from the tree; git
-   history is the record. See [archive/README.md](archive/README.md).
+   history is the record.
 4. **Keep it short and specific.** A paragraph and an example beat a page of prose.
 5. **Quote no secrets.** Examples use placeholders; `.env.example` is the only template that
    carries values, and they are fake.
