@@ -35,7 +35,7 @@ infrastructure is, what the API/sync hostnames are, or what our release timetabl
 | **Production infrastructure hostnames** | `api.<domain>`, `syncdb.<domain>` (internal service subdomains) | Reveals our service topology and gives attackers targets |
 | **Production secrets** | `.env` contents, JWT/encryption keys, DB credentials, API keys | Direct compromise |
 | **Internal cost / budget / strategy** | budgets, cost allocations, pricing, roadmaps, revenue | Commercially sensitive; not the community's business |
-| **Internal agent tooling** | agent SOUL/AGENTS rules, internal CI guards, internal linting, brand-safety tooling | [Brand-safety rule]: internal RST infrastructure never goes into a public repo |
+| **Internal agent tooling** | agent SOUL/AGENTS rules, internal CI guards, internal linting, brand-safety tooling | internal agent tooling never goes into a public repo |
 | **Named individuals in decisions** | "X confirmed…", "X decided…" | Prefer "the maintainer" / "the project"; a public project should not narrate one person's private decisions |
 | **Third-party PII** | user names, emails, addresses, case details | Legal exposure |
 

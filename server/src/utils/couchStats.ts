@@ -3,8 +3,8 @@ import { Logger } from './logger';
 const logger = new Logger('CouchStats');
 
 const COUCHDB_URL = process.env.COUCHDB_URL || 'http://couchdb:5984';
-const COUCHDB_USER = process.env.COUCHDB_USER || 'admin';
-const COUCHDB_PASSWORD = process.env.COUCHDB_PASSWORD || 'password';
+const COUCHDB_USER = process.env.COUCHDB_USER || '';
+const COUCHDB_PASSWORD = process.env.COUCHDB_PASSWORD || '';
 
 interface CouchDBStats {
     doc_count: number;
@@ -12,6 +12,11 @@ interface CouchDBStats {
 }
 
 export const getCouchDBStats = async (dbName: string): Promise<CouchDBStats> => {
+    if (!COUCHDB_USER || !COUCHDB_PASSWORD) {
+        // No credentials configured: report zero rather than try a default one.
+        logger.warn('COUCHDB_USER/COUCHDB_PASSWORD not set; skipping CouchDB stats');
+        return { doc_count: 0, disk_size: 0 };
+    }
     try {
         const auth = Buffer.from(`${COUCHDB_USER}:${COUCHDB_PASSWORD}`).toString('base64');
         const response = await fetch(`${COUCHDB_URL}/${dbName}`, {

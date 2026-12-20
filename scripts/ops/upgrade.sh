@@ -25,7 +25,7 @@ set -uo pipefail
 BACKUP_SCRIPT="${BACKUP_SCRIPT:-$HOME/scripts/ops/backup-before-upgrade.sh}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}"
 HEALTH_URL="${HEALTH_URL:-http://localhost/health}"
-BACKEND_VOLUME="${BACKEND_VOLUME:-appzakapporg_backend_data}"
+BACKEND_VOLUME="${BACKEND_VOLUME:-zakapp_backend_data}"
 DB_IN_VOLUME="${DB_IN_VOLUME:-prod.db}"
 DRY_RUN=false
 DO_PULL=true

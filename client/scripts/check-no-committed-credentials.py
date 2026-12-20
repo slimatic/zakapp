@@ -2,10 +2,8 @@
 """Fail if a credential literal is committed into the source tree.
 
 WHY THIS EXISTS
-    A credential literal once sat in three smoke-test scripts and reached the public
-    remote. Neither the repo's `Secret Detection Scan` (GitGuardian) nor a full-history
-    `gitleaks detect` flagged it: both match PROVIDER KEY FORMATS (AWS AKIA..., GitHub
-    ghp_..., PEM blocks), and a value passed to `pg.fill` matches no such format. The
+    Provider-format scanners (GitGuardian, gitleaks) match key SHAPES (AWS AKIA...,
+    GitHub ghp_..., PEM blocks); a password passed to `pg.fill` matches none. The
     shape is what matters here - a credential-shaped VARIABLE NAME with a literal VALUE -
     so it is matched on shape rather than on any provider's format.
 
@@ -19,7 +17,7 @@ SCOPE / CEILING
     Scans the WORKING TREE (git-tracked files), which is what a CI checkout has and what a
     pre-push run sees - it would have stopped this leak at push time. It deliberately does
     not walk history: that needs a full clone and ~seconds per thousand commits.
-    ponytail: tree-only. Add `git log -p` scanning only if a credential ever lands that the
+    tree-only. Add `git log -p` scanning only if a credential ever lands that the
     tree check somehow missed.
 
 Exit 0 = clean, 1 = at least one credential literal found.

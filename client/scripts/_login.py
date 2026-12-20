@@ -34,13 +34,10 @@ from playwright.sync_api import sync_playwright
 from playwright.sync_api import TimeoutError as PWTimeout
 
 # The smoke user's id, used for the `zakapp_local_prefs_<id>` onboarding-skip
-# flag. This MUST come from the environment being tested, not a constant: it was
-# hardcoded to the production account (cmuerqpub...), so against any other
-# backend the flag was written under a key the app never reads — the skip was
-# silently ignored and every check measured /onboarding instead of the page it
-# named. Falls back to the production id only when unset, to keep the existing
-# prod workflow working.
-UID = os.environ.get("ZAK_SMOKE_UID", "cmuerqpub000rpb3fulpxby7g")
+# flag. It must come from the environment being tested, not a constant: against
+# another backend a wrong id writes the flag under a key the app never reads and
+# every check measures /onboarding instead of the page it named.
+UID = os.environ.get("ZAK_SMOKE_UID", "smoke-user-id")
 
 
 def resolve_uid(pg):

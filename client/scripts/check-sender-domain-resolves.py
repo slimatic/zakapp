@@ -20,7 +20,7 @@ CEILING
     Source-level, so it catches the literal, not a domain assembled at runtime from parts, and
     it treats a domain that resolves as acceptable without verifying its SPF/DKIM. That is the
     right depth here: the failure mode observed was a dead domain, not a misconfigured live one.
-    ponytail: no DNS caching - three lookups, ~1s. Add a cache if this ever runs per-request.
+    no DNS caching - three lookups, ~1s. Add a cache if this ever runs per-request.
 
 Exit 0 = every sender domain resolves, 1 = at least one does not.
 """

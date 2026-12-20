@@ -42,9 +42,9 @@ import methodologyRoutes from './routes/methodologies';
 import nisabYearRecordsRoutes from './routes/nisab-year-records';
 import feedbackRoutes from './routes/feedback';
 import adminRoutes from './routes/admin';
-import debugRoutes from './routes/debug';
 import assetAmountEventRoutes from './routes/asset-amount-events';
 import { Logger } from './utils/logger';
+import { isAllowedOrigin, isLocalDevOrigin } from './utils/originAllowlist';
 import { initAutoMigration } from './startup/autoMigration';
 
 const logger = new Logger('App');
@@ -117,8 +117,7 @@ app.use(cors({
 
     // In development, allow all localhost and local network IPs
     if (process.env.NODE_ENV === 'development') {
-      // Allow localhost variants
-      if (origin.includes('localhost') || origin.includes('127.0.0.1')) {
+      if (isLocalDevOrigin(origin)) {
         return callback(null, true);
       }
       // Allow local network IPs (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
@@ -128,22 +127,8 @@ app.use(cors({
       }
     }
 
-    // Check if origin is in allowed list
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    // Check if origin matches wildcard pattern (e.g., *.example.com)
-    const wildcardMatch = allowedOrigins.some(allowed => {
-      if (allowed.includes('*')) {
-        const pattern = allowed.replace(/\*/g, '.*');
-        const regex = new RegExp(`^${pattern}$`);
-        return regex.test(origin);
-      }
-      return false;
-    });
-
-    if (wildcardMatch) {
+    // Check against ALLOWED_ORIGINS, including *.example.com wildcards
+    if (isAllowedOrigin(origin, allowedOrigins)) {
       return callback(null, true);
     }
 
@@ -235,10 +220,6 @@ app.use('/api/push', pushRoutes);
 // app.use('/api/admin/encryption', adminEncryptionRoutes); // Replaced by generic admin routes
 app.use('/api/admin', adminRoutes);
 
-// Mount development-only diagnostics
-if (process.env.NODE_ENV === 'development') {
-  app.use('/api/debug', debugRoutes);
-}
 app.use('/', nisabYearRecordsRoutes); // Feature 008: Nisab Year Records routes
 
 // Health check endpoint
