@@ -90,7 +90,7 @@ If you're upgrading from v0.9.x, you can **optionally** migrate your historical 
 3. Server stores the new encrypted blobs
 4. Server forgets the old encryption key
 
-The v0.10.0 migration guide is in git history (see `docs/archive/README.md`) for operators upgrading very old deployments.
+The v0.10.0 migration guide is in git history for operators upgrading very old deployments.
 
 ## Threat Model: What We Protect Against
 
