@@ -16,7 +16,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { calculateZakat } from '../../core/calculations/zakat';
 import { Asset, AssetType } from '../../types';
 
