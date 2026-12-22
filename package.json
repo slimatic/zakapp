@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
-    "prisma": "7.10.1",
+    "prisma": "8.0.0-rc.46",
     "js-sha256": "^1.1.0"
   },
   "overrides": {
