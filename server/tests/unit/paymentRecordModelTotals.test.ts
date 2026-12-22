@@ -56,41 +56,37 @@ async function statsByCategory(
 }
 
 describe('the old behaviour was worse than NaN — it sometimes returned a plausible number', () => {
-  it('produces BOTH outcomes across samples — NaN and silently-wrong numbers', async () => {
-    // A single ciphertext cannot be asserted on: whether it begins with a digit is
-    // random (depends on the IV), so any one-sample assertion is flaky. The stable,
-    // meaningful property is the DISTRIBUTION.
-    let nanCount = 0;
-    let wrongNumberCount = 0;
-    const wrongSamples: string[] = [];
+  // A stored ciphertext is `ivBase64:encryptedBase64:tagBase64`. The IV is 12 random
+  // bytes, so its first base64 character is uniform over the 64-character alphabet,
+  // 10 of which are digits. The old code ran parseFloat over the whole string, so
+  // that first character alone decided the result: a wrong number for 10 of 64
+  // ciphertexts (about one in six), NaN for the other 54.
+  //
+  // Walking the alphabet once covers the distribution a random IV produces,
+  // deterministically. `M` after the first character keeps a leading digit from
+  // being read as an exponent; a real ciphertext can also be `8e447…`, which
+  // parseFloat reads as Infinity.
+  const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  const ciphertext = (lead: string) =>
+    `${lead}M72HNJQhRoaDNkQ:k8x:AAAAAAAAAAAAAAAAAAAAAA==`;
 
-    for (let i = 0; i < 100; i++) {
-      const cipher = await EncryptionService.encrypt('1234.56', KEY);
-      const parsed = parseFloat(cipher);
-      if (Number.isNaN(parsed)) {
-        nanCount++;
-      } else {
-        wrongNumberCount++;
-        if (wrongSamples.length < 3) wrongSamples.push(`${cipher.slice(0, 20)} -> ${parsed}`);
-      }
-    }
+  it('produces BOTH outcomes across the alphabet — NaN and silently-wrong numbers', () => {
+    const parsed = [...BASE64_ALPHABET].map(ch => parseFloat(ciphertext(ch)));
+    const nanCount = parsed.filter(Number.isNaN).length;
+    const wrongNumbers = parsed.filter(value => !Number.isNaN(value));
 
-    // Both outcomes occur. The majority are NaN; a substantial minority parse to a
-    // wrong number, which is the genuinely dangerous case because it looks valid.
-    expect(nanCount).toBeGreaterThan(0);
-    expect(wrongNumberCount).toBeGreaterThan(0);
-    expect(nanCount).toBeGreaterThan(wrongNumberCount);
+    // Both outcomes occur. The majority are NaN; a substantial minority parse to
+    // a wrong number, which is the genuinely dangerous case because it looks valid.
+    expect(nanCount).toBe(54);
+    expect(wrongNumbers).toHaveLength(10);
+    expect(nanCount).toBeGreaterThan(wrongNumbers.length);
 
     // And the "numbers" really are numbers, not NaN in disguise.
-    for (const sample of wrongSamples) {
-      const parsed = parseFloat(sample.split(' -> ')[1]);
-      expect(Number.isFinite(parsed)).toBe(true);
-    }
+    for (const value of wrongNumbers) expect(Number.isFinite(value)).toBe(true);
   });
 
-  it('but roughly one ciphertext in six parses to a WRONG NUMBER, not NaN', async () => {
-    // Measured empirically: 11 of 60 ciphertexts begin with a digit, so
-    // parseFloat() returns that digit as if it were the amount.
+  it('a digit-first ciphertext parses to a WRONG NUMBER, not NaN', () => {
+    // parseFloat returns the leading digit as if it were the amount:
     //
     //   4M72HNJQhRoaDNkQ:k8x -> 4
     //   1PkseVYK6A6g/y+7:llR -> 1
@@ -99,23 +95,11 @@ describe('the old behaviour was worse than NaN — it sometimes returned a plaus
     // This is materially worse than NaN. NaN on screen is at least visibly broken
     // ("$NaN"); a wrong number is not. This is the same mechanism as the historical
     // report that a payment of 99.99 displayed as 8.
-    let wrongNumbers = 0;
-    const samples: string[] = [];
-    for (let i = 0; i < 60; i++) {
-      const cipher = await EncryptionService.encrypt('1234.56', KEY);
-      const parsed = parseFloat(cipher);
-      if (!Number.isNaN(parsed)) {
-        wrongNumbers++;
-        if (samples.length < 3) samples.push(`${cipher.slice(0, 20)} -> ${parsed}`);
-      }
-    }
-
-    // The exact count varies with the random IV; the point is that it is NOT zero.
-    expect(wrongNumbers).toBeGreaterThan(0);
-    // Sanity-check that these really are numbers, not NaN dressed up.
-    for (const s of samples) {
-      expect(Number.isFinite(parseFloat(s.split(' -> ')[1]))).toBe(true);
-    }
+    expect(parseFloat(ciphertext('4'))).toBe(4);
+    expect(parseFloat(ciphertext('1'))).toBe(1);
+    expect(parseFloat(ciphertext('0'))).toBe(0);
+    // A digit followed by `e` is read as an exponent and can overflow to Infinity.
+    expect(parseFloat('8e447VR+Iy6JkY4s:H1N:AAAAAAAAAAAAAAAAAAAAAA==')).toBe(Infinity);
   });
 
   it('a NaN accumulation poisons the whole total', () => {
