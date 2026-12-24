@@ -50,7 +50,7 @@
     "moment-hijri": "^3.0.0",
     "morgan": "^1.12.1",
     "node-cron": "^4.6.0",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^10.6.8",
     "prisma": "^7.10.1",
     "proxy-addr": "^2.0.8",
     "redis": "^6.4.0",
@@ -62,7 +62,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@swc/core": "1.16.31",
+    "@swc/core": "1.16.32",
     "@types/bcryptjs": "^3.0.0",
     "@types/cheerio": "^1.0.0",
     "@types/cors": "^2.8.17",
