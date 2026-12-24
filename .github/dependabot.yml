@@ -28,6 +28,15 @@ updates:
     # Remove this ignore when BOTH are true: the tsconfigs are migrated, and the
     # ESLint toolchain accepts TypeScript 7.
     ignore:
+      # Prisma 8 (Dec 2026) shipped only the CLI: @prisma/client and
+      # @prisma/adapter-better-sqlite3 are still 7.10.1 (latest), so a prisma-8
+      # CLI bump lands a mixed 7/8 tree that Prisma refuses
+      # (CLI.SECOND_PACKAGE_COPY). Hold majors for all three until the client
+      # and adapter ship stable 8.x, then upgrade them together.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
     groups:
@@ -89,6 +98,17 @@ updates:
     # typescript ">=4.8.4 <6.1.0", so `npm ci` dies with ERESOLVE first.
     # Drop this entry once the eslint one is gone too.
     ignore:
+      # Prisma 8 (Dec 2026) shipped only the CLI: @prisma/client and
+      # @prisma/adapter-better-sqlite3 are still 7.10.1 (latest), so a prisma-8
+      # CLI bump lands a mixed 7/8 tree that Prisma refuses
+      # (CLI.SECOND_PACKAGE_COPY). Hold majors for all three until the client
+      # and adapter ship stable 8.x, then upgrade them together.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/adapter-better-sqlite3"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
