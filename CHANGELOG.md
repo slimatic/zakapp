@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.3.4] - 2026-12-19
+
+*10 Rajab 1448.*
+
+### Security
+
+- Sync and stats no longer fall back to default CouchDB credentials (`admin` / `password`); a deployment without `COUCHDB_USER` / `COUCHDB_PASSWORD` fails on use.
+- Registration refuses addresses listed in `ADMIN_EMAILS`, so the allowlist can no longer be claimed by signing up.
+- `requireAdmin` no longer honours the `x-test-admin` header; the development-only `/api/debug/payments-raw` route is removed.
+- Production refuses to boot without configured JWT and encryption secrets; encryption keys must be the exact length; per-database sync security is asserted on every provision.
+- CORS: wildcard entries escape dots when matched, and localhost is compared by parsed hostname.
+- Logout drops cached API responses.
+
+### Changed
+
+- `.gitleaks.toml` no longer exempts docs, markdown files and generic JWTs.
+- Internal hostnames, paths and names removed from tracked files; dead files and the superseded archive tree deleted.
+
+### Fixed
+
+- CLI lint works again (ESLint 10 flat config).
+- `semver` bumped to 7.8.6 and `css-what` pinned to 8.1.0.
+
 ## [1.3.3] - 2026-12-07
 
 *27 Jumada al-Akhirah 1448.*
