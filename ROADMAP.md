@@ -11,8 +11,8 @@ or an untested upgrade path. Data safety outranks the date.
 
 ## Released
 
-- `v1.3.3` — link fix, dead-code removal and documentation pass (2026-12-07)
 - `v1.3.4` — security hardening and repository hygiene (2026-12-19)
+- `v1.3.3` — link fix, dead-code removal and documentation pass (2026-12-07)
 - `v1.3.2` — rate limiting and static-analysis findings (2026-11-28)
 - `v1.3.1` — donation page stylesheet (2026-11-24)
 - `v1.3.0` — Jumada al-Akhirah 1448 (2026-11-19)
