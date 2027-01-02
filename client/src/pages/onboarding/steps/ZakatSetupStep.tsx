@@ -9,6 +9,7 @@ import { useLiabilityRepository } from '../../../hooks/useLiabilityRepository';
 import { usePaymentRepository } from '../../../hooks/usePaymentRepository';
 import { useNisabThreshold } from '../../../hooks/useNisabThreshold';
 import { calculateZakat, type ZakatMethodology } from '../../../core/calculations/zakat';
+import { buildCalculationReceipt } from '../../../core/calculations/calculationReceipt';
 import { hawlDates } from '../../../core/calculations/hawl';
 import { useOnboarding } from '../context/OnboardingContext';
 import { getCurrencySymbol, formatCurrency as formatCurrencyCanonical } from '../../../utils/formatters';
@@ -28,7 +29,7 @@ export const ZakatSetupStep: React.FC = () => {
     // Use the user's chosen currency for nisab (#310) — onboarding saves asset
     // values in that currency, so the threshold must be in the same currency.
     const onboardingCurrency = data.settings?.currency || 'USD';
-    const { nisabAmount, nisabPair, goldPrice, silverPrice } = useNisabThreshold(
+    const { nisabAmount, nisabPair, goldPrice, silverPrice, nisabStandard: activeStandard, isFallback } = useNisabThreshold(
     onboardingCurrency,
     nisabBasis,
     useDisplayCurrency().nisabStandard
@@ -98,10 +99,16 @@ export const ZakatSetupStep: React.FC = () => {
                 nisabThresholdAtStart: (nisabAmount || 0).toString(),
                 userNotes: 'Initial record created from Onboarding Wizard',
                 currency: data.settings?.currency || 'USD',
-                calculationDetails: JSON.stringify({
-                    method: 'onboarding_wizard_v2',
-                    prices: { gold: goldPrice, silver: silverPrice }
-                })
+                calculationDetails: JSON.stringify(buildCalculationReceipt({
+                    basis,
+                    pricePerGram: basis === 'GOLD' ? goldPrice : silverPrice,
+                    standard: activeStandard,
+                    isFallback,
+                    currency: data.settings?.currency || 'USD',
+                    assets: dbAssets,
+                    selectedAssetIds: dbAssets.map(a => a.id),
+                    methodology,
+                }))
             });
 
             // 2. Record Payment if entered

@@ -15,6 +15,7 @@
 
 import React from 'react';
 import { RecordRulingsPanel, PaymentHistoryCard } from './index';
+import { CalculationReceiptCard } from './CalculationReceiptCard';
 import { HawlProgressIndicator } from '../HawlProgressIndicator';
 import { NisabComparisonWidget } from '../NisabComparisonWidget';
 import { ZakatDisplayCard } from '../tracking/ZakatDisplayCard';
@@ -72,6 +73,7 @@ export const RecordDetailPanel: React.FC<RecordDetailPanelProps> = ({
   return (
     <div className="space-y-4">
       <ZakatDisplayCard record={record as never} />
+      <CalculationReceiptCard record={record} formatCurrency={formatCurrency} />
       <RecordRulingsPanel
         assets={assets.map(a => ({
           id: a.id,
