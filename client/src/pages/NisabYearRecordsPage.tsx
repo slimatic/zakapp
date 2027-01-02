@@ -130,6 +130,7 @@ export const NisabYearRecordsPage: React.FC = () => {
     normalizedLiabilities: normalizedLiabilities as never,
     userCurrency,
     userMethodology,
+    fxRates,
     onCreated: () => {
       setShowCreateModal(false);
       if (allRecords.length === 0) {

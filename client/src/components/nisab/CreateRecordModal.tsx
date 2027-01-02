@@ -31,6 +31,12 @@ export interface CreateRecordModalProps {
     basis: 'GOLD' | 'SILVER';
     date: Date;
     nisabAmount: number;
+    /** Gram convention the threshold was frozen under. */
+    nisabStandard?: string;
+    /** Per-gram price of the basis metal behind `nisabAmount`. */
+    nisabPricePerGram?: number | null;
+    /** True when that price was the bundled fallback, not a live rate. */
+    nisabPriceIsFallback?: boolean;
   }) => Promise<void>;
   allAssets: any[];
   allLiabilities: any[];
@@ -68,7 +74,8 @@ export const CreateRecordModal: React.FC<CreateRecordModalProps> = ({
   const [creationDate, setCreationDate] = useState<Date>(new Date());
   const nisabStandard = getNisabStandard(useDisplayCurrency().nisabStandard).id;
 
-  const { nisabAmount, nisabStandard: activeStandard } = useNisabThreshold(userCurrency, nisabBasis, nisabStandard);
+  const { nisabAmount, nisabStandard: activeStandard, goldPrice, silverPrice, isFallback } =
+    useNisabThreshold(userCurrency, nisabBasis, nisabStandard);
 
   // Default selection on open
   useEffect(() => {
@@ -144,6 +151,11 @@ export const CreateRecordModal: React.FC<CreateRecordModalProps> = ({
       basis: nisabBasis,
       date: creationDate,
       nisabAmount: threshold,
+      // Freeze which price and gram convention produced the threshold, so the
+      // record's receipt states its inputs instead of only the total.
+      nisabStandard: activeStandard,
+      nisabPricePerGram: (nisabBasis === 'GOLD' ? goldPrice : silverPrice) ?? null,
+      nisabPriceIsFallback: isFallback === true,
     });
     setStep(1);
   };

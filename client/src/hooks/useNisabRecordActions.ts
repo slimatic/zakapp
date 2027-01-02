@@ -20,6 +20,7 @@ import { useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { calculateWealth } from '../core/calculations/wealthCalculator';
 import { hawlDates } from '../core/calculations/hawl';
+import { buildCalculationReceipt, readCalculationReceipt } from '../core/calculations/calculationReceipt';
 
 export interface CreateRecordPayload {
   assetIds: string[];
@@ -27,6 +28,12 @@ export interface CreateRecordPayload {
   basis: 'GOLD' | 'SILVER';
   date: Date;
   nisabAmount: number;
+  /** Gram convention the threshold was frozen under ('tola' | 'aaoifi'). */
+  nisabStandard?: string;
+  /** Per-gram price of the basis metal behind `nisabAmount`. */
+  nisabPricePerGram?: number | null;
+  /** True when that price was the bundled fallback, not a live rate. */
+  nisabPriceIsFallback?: boolean;
 }
 
 /** Normalized (display-currency) asset/liability rows for calculation. */
@@ -41,6 +48,8 @@ export interface UseNisabRecordActionsOptions {
   normalizedLiabilities: WealthRow[];
   userCurrency: string;
   userMethodology: string;
+  /** USD-based rates the page normalised assets/liabilities with, for the receipt. */
+  fxRates?: Record<string, number>;
   /** Page-level side effects invoked after successful mutations. */
   onCreated?: () => void;
   onDeleted?: (recordId: string) => void;
@@ -54,6 +63,8 @@ export interface RefreshRecordTarget {
   nisabThresholdAtStart?: string | number | null;
   /** The school this record's stored figures were computed under. */
   methodologyUsed?: string;
+  /** Decrypted calculationDetails, when the record carries a v1 receipt. */
+  calculationDetails?: unknown;
 }
 
 /** The create-path nisab rule, shared with refresh (same rule, same operator). */
@@ -77,6 +88,7 @@ export function useNisabRecordActions(options: UseNisabRecordActionsOptions) {
     normalizedLiabilities,
     userCurrency,
     userMethodology,
+    fxRates,
     onCreated,
     onDeleted,
     onDateSaved,
@@ -108,6 +120,20 @@ export function useNisabRecordActions(options: UseNisabRecordActionsOptions) {
 
       const hawl = hawlDates(date);
 
+      // The receipt inputs the figures were produced from, frozen in the
+      // record's encrypted details blob so a later reader can re-check them.
+      const receipt = buildCalculationReceipt({
+        basis,
+        pricePerGram: payload.nisabPricePerGram ?? null,
+        standard: payload.nisabStandard ?? null,
+        isFallback: payload.nisabPriceIsFallback === true,
+        currency: userCurrency,
+        fxRates,
+        assets: normalizedAssets as never,
+        selectedAssetIds: assetIds,
+        methodology: userMethodology,
+      });
+
       await addRecord({
         ...hawl,
         nisabBasis: basis,
@@ -120,6 +146,7 @@ export function useNisabRecordActions(options: UseNisabRecordActionsOptions) {
         // record has no memory of its own rule: the tracker and a later refresh
         // would both silently follow whatever school the user picks next.
         methodologyUsed: userMethodology,
+        calculationDetails: JSON.stringify(receipt),
         status: 'DRAFT',
       });
 
@@ -132,7 +159,7 @@ export function useNisabRecordActions(options: UseNisabRecordActionsOptions) {
       toast.error(msg);
       return false;
     }
-  }, [normalizedAssets, normalizedLiabilities, userMethodology, userCurrency, addRecord, onCreated]);
+  }, [normalizedAssets, normalizedLiabilities, userMethodology, userCurrency, fxRates, addRecord, onCreated]);
 
   /** Refresh the record's wealth figures from the current (normalized) assets. */
   const refreshCalculations = useCallback(async (record: RefreshRecordTarget): Promise<void> => {
@@ -159,17 +186,36 @@ export function useNisabRecordActions(options: UseNisabRecordActionsOptions) {
         (record.methodologyUsed || userMethodology) as never
       );
       const zakatAmount = zakatDueAboveThreshold(netZakatableWealth, threshold);
+      // A refresh re-bases the figures on the current asset list, so the
+      // receipt's exclusions and fx must move with them. The nisab section is
+      // the stored threshold's own provenance and stays frozen; a record with
+      // no v1 receipt keeps "inputs not recorded" rather than guessing one.
+      const existingReceipt = readCalculationReceipt(record.calculationDetails);
+      const calculationDetails = existingReceipt
+        ? JSON.stringify(buildCalculationReceipt({
+            basis: existingReceipt.nisab.basis,
+            pricePerGram: existingReceipt.nisab.pricePerGram,
+            standard: existingReceipt.nisab.standard,
+            isFallback: existingReceipt.nisab.isFallback,
+            currency: userCurrency,
+            fxRates,
+            assets: normalizedAssets as never,
+            selectedAssetIds: normalizedAssets.map(a => a.id),
+            methodology: record.methodologyUsed || userMethodology,
+          }))
+        : undefined;
       await updateRecord(record.id, {
         totalWealth,
         zakatableWealth: netZakatableWealth,
         zakatAmount,
+        ...(calculationDetails ? { calculationDetails } : {}),
       });
       toast.success('Assets refreshed and calculations updated');
     } catch (error) {
       console.error('Failed to refresh assets:', error);
       toast.error('Failed to update calculations');
     }
-  }, [normalizedAssets, normalizedLiabilities, userMethodology, updateRecord]);
+  }, [normalizedAssets, normalizedLiabilities, userMethodology, userCurrency, fxRates, updateRecord]);
 
   const finalizeRecord = useCallback(async (record: { id: string }): Promise<void> => {
     if (window.confirm('Are you sure you want to finalize this record? This will lock it from edits.')) {

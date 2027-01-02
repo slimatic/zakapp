@@ -8,7 +8,7 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { CreateRecordModal } from '../CreateRecordModal';
 
@@ -34,7 +34,13 @@ vi.mock('react-hot-toast', () => ({
     default: { success: vi.fn(), error: vi.fn() },
 }));
 vi.mock('../../../hooks/useNisabThreshold', () => ({
-    useNisabThreshold: () => ({ nisabAmount: 6000, nisabStandard: 'GOLD' }),
+    useNisabThreshold: () => ({
+        nisabAmount: 6000,
+        nisabStandard: 'tola',
+        goldPrice: 100,
+        silverPrice: 1,
+        isFallback: false,
+    }),
 }));
 vi.mock('../../../hooks/useDisplayCurrency', () => ({
     useDisplayCurrency: () => ({ nisabStandard: 'GOLD' }),
@@ -93,5 +99,21 @@ describe('CreateRecordModal — the previewed record matches the stored one', ()
         // shows the number the record will store: nothing deductible inside
         // the started year.
         expect(screen.getAllByText('$1,000.00').length).toBe(2);
+    });
+
+    it('passes the frozen nisab price and gram convention to the create payload', async () => {
+        const onSubmit = vi.fn().mockResolvedValue({});
+        renderModal({
+            onSubmit,
+            allAssets: [{ id: 'a1', name: 'Cash', type: 'CASH', value: 10000, isActive: true }],
+        });
+
+        fireEvent.click(screen.getByText(/Start Hawl Tracking/));
+
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+        const payload = onSubmit.mock.calls[0][0];
+        expect(payload.nisabStandard).toBe('tola');
+        expect(payload.nisabPricePerGram).toBe(100);
+        expect(payload.nisabPriceIsFallback).toBe(false);
     });
 });

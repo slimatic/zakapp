@@ -10,6 +10,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useNisabRecordActions } from '../useNisabRecordActions';
+import { buildCalculationReceipt } from '../../core/calculations/calculationReceipt';
 
 // Pure hook test: stub the repository callbacks and verify each action's
 // contract — repository calls, payload shaping, toast routing, and the
@@ -239,6 +240,86 @@ describe('useNisabRecordActions (#341 slice 4)', () => {
         await act(() => result.current.createRecord(payload));
 
         expect(opts.addRecord.mock.calls[0][0].methodologyUsed).toBe('SHAFII');
+    });
+
+    it('createRecord writes the v1 calculation receipt inputs into calculationDetails', async () => {
+        const opts = baseOptions();
+        opts.userMethodology = 'HANAFI';
+        opts.userCurrency = 'IDR';
+        opts.fxRates = { USD: 1, IDR: 16000 };
+        opts.normalizedAssets = [
+            { id: 'asset-cash', value: 1000, type: 'CASH', isActive: true },
+            { id: 'asset-house', value: 500, type: 'REAL_ESTATE', isActive: true },
+            { id: 'asset-passive', value: 400, type: 'INVESTMENT_ACCOUNT', isActive: true, isPassiveInvestment: true },
+        ] as never;
+        const { result } = renderHook(() => useNisabRecordActions(opts));
+
+        await act(() => result.current.createRecord({
+            ...payload,
+            basis: 'SILVER' as const,
+            assetIds: ['asset-cash', 'asset-house', 'asset-passive'],
+            nisabStandard: 'tola',
+            nisabPricePerGram: 0.95,
+            nisabPriceIsFallback: false,
+        }));
+
+        const arg = opts.addRecord.mock.calls[0][0];
+        expect(arg.calculationDetails).toBeTruthy();
+        const receipt = JSON.parse(arg.calculationDetails);
+        expect(receipt.schemaVersion).toBe(1);
+        expect(receipt.nisab).toEqual({
+            basis: 'SILVER',
+            pricePerGram: 0.95,
+            standard: 'tola',
+            grams: 612.36,
+            isFallback: false,
+        });
+        expect(receipt.fx).toEqual({ base: 'USD', currency: 'IDR', rate: 16000, source: 'server' });
+        expect(receipt.exclusions.assetIds).toEqual(['asset-house']);
+        expect(receipt.exclusions.mods).toEqual([{ assetId: 'asset-passive', modifier: 0.3 }]);
+    });
+
+    it('refreshCalculations updates the receipt exclusions and fx while keeping the frozen nisab inputs', async () => {
+        const opts = baseOptions();
+        opts.userCurrency = 'IDR';
+        opts.fxRates = { USD: 1, IDR: 16000 };
+        opts.normalizedAssets = [
+            { id: 'asset-cash', value: 10000, type: 'CASH', isActive: true },
+            { id: 'asset-house', value: 500, type: 'REAL_ESTATE', isActive: true },
+            { id: 'asset-passive', value: 400, type: 'INVESTMENT_ACCOUNT', isActive: true, isPassiveInvestment: true },
+        ] as never;
+        const frozen = buildCalculationReceipt({
+            basis: 'SILVER',
+            pricePerGram: 0.95,
+            standard: 'tola',
+            currency: 'USD',
+            assets: [],
+            selectedAssetIds: [],
+        });
+        const { result } = renderHook(() => useNisabRecordActions(opts));
+
+        await act(() => result.current.refreshCalculations({
+            id: 'r1', nisabThresholdAtStart: '6000', calculationDetails: JSON.stringify(frozen),
+        } as never));
+
+        const patch = opts.updateRecord.mock.calls[0][1];
+        const receipt = JSON.parse(patch.calculationDetails);
+        expect(receipt.nisab).toEqual(frozen.nisab);
+        expect(receipt.fx).toEqual({ base: 'USD', currency: 'IDR', rate: 16000, source: 'server' });
+        expect(receipt.exclusions.assetIds).toEqual(['asset-house']);
+        expect(receipt.exclusions.mods).toEqual([{ assetId: 'asset-passive', modifier: 0.3 }]);
+    });
+
+    it('refreshCalculations leaves calculationDetails untouched on a record without a receipt', async () => {
+        const opts = baseOptions();
+        const { result } = renderHook(() => useNisabRecordActions(opts));
+
+        await act(() => result.current.refreshCalculations({
+            id: 'r1', nisabThresholdAtStart: '6000', calculationDetails: JSON.stringify({ method: 'standard' }),
+        } as never));
+
+        const patch = opts.updateRecord.mock.calls[0][1];
+        expect(patch).not.toHaveProperty('calculationDetails');
     });
 
     it("refreshCalculations continues the record's own school, not the user's new one", async () => {
